@@ -59,29 +59,59 @@ class Canvas:
     def W(self, w):
         return max(1, int(w * self.k * S))
 
-    # primitives in local coords
+    # primitives in local coords ---------------------------------------
+    # PIL replaces pixels instead of blending when a colour has alpha, so
+    # translucent shapes are drawn on a small layer and composited.
+    def _draw(self, pts_box, fn, fill, pad=0):
+        if fill is None or len(fill) == 3 or fill[3] == 255:
+            fn(self.d, 0, 0)
+            return
+        x0, y0, x1, y1 = pts_box
+        x0, y0 = int(x0 - pad - 2), int(y0 - pad - 2)
+        x1, y1 = int(x1 + pad + 2), int(y1 + pad + 2)
+        layer = Image.new("RGBA", (max(1, x1 - x0), max(1, y1 - y0)), (0, 0, 0, 0))
+        fn(ImageDraw.Draw(layer), x0, y0)
+        self.img.alpha_composite(layer, (max(0, x0), max(0, y0)), (max(0, -x0), max(0, -y0)))
+
+    @staticmethod
+    def _bbox(pts):
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        return min(xs), min(ys), max(xs), max(ys)
+
     def ellipse(self, x0, y0, x1, y1, fill):
-        self.d.ellipse(self.box(x0, y0, x1, y1), fill=fill)
+        b = self.box(x0, y0, x1, y1)
+        self._draw(b, lambda d, ox, oy: d.ellipse([b[0] - ox, b[1] - oy, b[2] - ox, b[3] - oy], fill=fill), fill)
 
     def circle(self, x, y, r, fill):
         self.ellipse(x - r, y - r, x + r, y + r, fill)
 
-    def rect(self, x0, y0, x1, y1, fill, r=0):
-        if r:
-            self.d.rounded_rectangle(self.box(x0, y0, x1, y1), radius=self.W(r), fill=fill)
-        else:
-            self.d.rectangle(self.box(x0, y0, x1, y1), fill=fill)
+    def rect(self, x0, y0, x1, y1, fill, r=0, outline=None, width=0):
+        b = self.box(x0, y0, x1, y1)
+        rr, ww = (self.W(r) if r else 0), (self.W(width) if width else 0)
+        def fn(d, ox, oy):
+            bb = [b[0] - ox, b[1] - oy, b[2] - ox, b[3] - oy]
+            d.rounded_rectangle(bb, radius=rr, fill=fill, outline=outline, width=ww)
+        self._draw(b, fn, fill)
+        if outline is not None and fill is not None and len(fill) == 4 and fill[3] < 255:
+            self.d.rounded_rectangle(b, radius=rr, outline=outline, width=ww)
 
     def poly(self, pts, fill):
-        self.d.polygon([self.P(x, y) for x, y in pts], fill=fill)
+        q = [self.P(x, y) for x, y in pts]
+        self._draw(self._bbox(q), lambda d, ox, oy: d.polygon([(a - ox, b - oy) for a, b in q], fill=fill), fill)
 
     def line(self, pts, fill, w):
-        self.d.line([self.P(x, y) for x, y in pts], fill=fill, width=self.W(w), joint="curve")
+        q = [self.P(x, y) for x, y in pts]
+        ww = self.W(w)
+        self._draw(self._bbox(q), lambda d, ox, oy: d.line([(a - ox, b - oy) for a, b in q], fill=fill,
+                                                         width=ww, joint="curve"), fill, pad=ww)
 
     def arc(self, x0, y0, x1, y1, a0, a1, fill, w):
         if self.flip < 0:
             a0, a1 = 180 - a1, 180 - a0
-        self.d.arc(self.box(x0, y0, x1, y1), a0, a1, fill=fill, width=self.W(w))
+        b = self.box(x0, y0, x1, y1)
+        ww = self.W(w)
+        self._draw(b, lambda d, ox, oy: d.arc([b[0] - ox, b[1] - oy, b[2] - ox, b[3] - oy], a0, a1,
+                                              fill=fill, width=ww), fill)
 
     def text(self, x, y, s, fnt_name="Lalezar", size=64, fill=(255, 255, 255), shadow=None, anchor="mm"):
         f = font(fnt_name, int(size * S))

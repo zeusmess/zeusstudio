@@ -38,7 +38,7 @@ def _curls(c, cx, cy, rx, ry, n, rmin, rmax, seed, fill, hi=None):
             c.arc(x - r * 0.7, y - r * 0.7, x + r * 0.7, y + r * 0.7, 200, 320, hi, 3)
 
 
-def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0, glasses=True):
     """expr: neutral | smile | sad | shock | angry | cry.
     blink 0..1 closes the eyes; mouth 0..1 opens the mouth (lip-sync); look -1..1 moves the irises."""
     # neck
@@ -51,13 +51,16 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
         c.ellipse(s * 72 - 9, -2, s * 72 + 9, 34, SKIN)
     # face: slim and long, smooth jaw
     c.ellipse(-72, -105, 72, 104, SKIN)
-    c.ellipse(-60, -10, 60, 124, SKIN)
+    c.ellipse(-63, -10, 63, 122, SKIN)
+    # soft cheekbone shading (gives a sharper, more handsome face)
+    for sd in (-1, 1):
+        c.poly([(sd * 70, 0), (sd * 52, 30), (sd * 40, 72), (sd * 60, 60), (sd * 72, 20)], (184, 128, 94, 70))
     # taper fade on the temples
     for s in (-1, 1):
         c.poly([(s * 78, -70), (s * 64, -70), (s * 66, -8), (s * 78, 0)], FADE)
     # hair top: cloud of tight curls + heavy fringe falling to the brows
     _curls(c, 0, -106, 90, 50, 64, 14, 22, 7, HAIR, HAIR_HI)
-    _curls(c, 0, -74, 80, 18, 26, 13, 20, 11, HAIR, HAIR_HI)
+    _curls(c, 0, -86, 80, 16, 26, 13, 19, 11, HAIR, HAIR_HI)
     # bumpy curly silhouette around the outline
     for i in range(22):
         a = math.pi * (0.92 + 1.16 * i / 21)
@@ -66,7 +69,7 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
         c.circle(x, y, r, HAIR)
         c.arc(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, 200, 330, HAIR_HI, 3)
     for i, x in enumerate((-56, -36, -16, 6, 26, 46, 62)):
-        y = -60 + (7 if i % 2 else 0)
+        y = -72 + (6 if i % 2 else 0)
         c.circle(x, y, 12, HAIR)
         c.arc(x - 8, y - 8, x + 8, y + 8, 20, 160, HAIR_HI, 3)
     # eyebrows: thick and straight, expression tilts them
@@ -74,8 +77,10 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
     lift = {"shock": -10, "sad": -2, "cry": -2}.get(expr, 0)
     for s in (-1, 1):
         inner, outer = s * 12, s * 60
-        c.poly([(inner, -40 + lift - tilt), (outer, -44 + lift), (outer, -32 + lift),
-                (inner, -27 + lift - tilt)], BROW)
+        mid = s * 38
+        b = -2 + lift
+        c.poly([(inner, -44 + b - tilt), (mid, -49 + b - tilt * 0.4), (outer, -45 + b),
+                (outer + s * 3, -39 + b), (mid, -37 + b - tilt * 0.4), (inner, -31 + b - tilt)], (14, 10, 14))
 
     # eyes
     open_ = max(0.0, 1.0 - blink)
@@ -83,22 +88,22 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
         open_ *= 0.75
     for s in (-1, 1):
         ex = s * 34
-        h = 11 * open_
+        h = 12 * open_
         if h < 2:
             c.line([(ex - 16, -12), (ex + 16, -12)], BROW, 3)
             continue
-        c.ellipse(ex - 17, -12 - h, ex + 17, -12 + h, EYE_W)
-        ir = min(9, h)
+        c.ellipse(ex - 18, -12 - h, ex + 18, -12 + h, EYE_W)
+        ir = min(9.5, h)
         c.circle(ex + look * 5, -12, ir, IRIS)
         c.circle(ex + look * 5 + 3, -15, 2.4, (255, 255, 255))
-        c.line([(ex - 17, -12 - h * 0.6), (ex, -12 - h - 1), (ex + 17, -12 - h * 0.6)], BROW, 3)
+        c.line([(ex - 19, -12 - h * 0.5), (ex, -12 - h - 1), (ex + 19, -12 - h * 0.5)], BROW, 4)
         if expr in ("sad", "cry"):
             c.line([(ex - 12, -12 + h + 4), (ex + 12, -12 + h + 4)], (170, 120, 100), 2)
 
     # nose: straight bridge, defined tip
-    c.poly([(-4, -18), (4, -18), (10, 34), (-6, 36)], SKIN_SH)
-    c.ellipse(-16, 26, 18, 44, SKIN_SH)
-    c.ellipse(-12, 24, 12, 38, SKIN_HI)
+    c.poly([(2, -14), (6, -14), (10, 30), (4, 32)], (184, 128, 94, 170))
+    c.ellipse(-13, 28, 14, 42, (184, 128, 94, 200))
+    c.ellipse(-8, 26, 8, 36, SKIN_HI)
 
     # mouth
     my = 62
@@ -116,15 +121,25 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
         if mouth > 0.1:
             c.ellipse(-16, my - 3, 16, my + 4 + 14 * mouth, (70, 26, 30))
         else:
-            c.line([(-17, my), (0, my + 2), (17, my)], LIP, 5)
+            c.ellipse(-14, my - 1, 14, my + 10, (196, 128, 112))
+            c.line([(-17, my), (0, my + 2), (17, my)], (120, 60, 56), 4)
 
     # thin moustache + small chin goatee (like the photo), soft edges
-    B = (BEARD[0], BEARD[1], BEARD[2], 225)
-    c.poly([(-24, my - 9), (-6, my - 14), (6, my - 14), (24, my - 9), (22, my - 5), (0, my - 9), (-22, my - 5)], B)
-    c.line([(-23, my - 6), (-19, my + 12)], (BEARD[0], BEARD[1], BEARD[2], 120), 2)
-    c.line([(23, my - 6), (19, my + 12)], (BEARD[0], BEARD[1], BEARD[2], 120), 2)
-    c.poly([(-3, my + 9), (3, my + 9), (2, my + 18), (-2, my + 18)], B)
-    c.poly([(-17, my + 24), (17, my + 24), (13, 108), (0, 116), (-13, 108)], B)
+    B = (BEARD[0], BEARD[1], BEARD[2], 215)
+    c.poly([(-25, my - 7), (-8, my - 14), (0, my - 12), (8, my - 14), (25, my - 7), (20, my - 5), (0, my - 8), (-20, my - 5)], B)
+    c.poly([(-3, my + 10), (3, my + 10), (2, my + 19), (-2, my + 19)], B)
+    c.poly([(-15, my + 26), (15, my + 26), (12, 106), (0, 114), (-12, 106)], B)
+    c.line([(-60, 60), (-38, 100), (-15, 112)], (60, 44, 46, 45), 6)
+    c.line([(60, 60), (38, 100), (15, 112)], (60, 44, 46, 45), 6)
+
+    if glasses:
+        frame = (24, 20, 26)
+        for sd in (-1, 1):
+            ex = sd * 34
+            c.rect(ex - 28, -32, ex + 28, 6, (200, 225, 255, 40), r=13, outline=frame, width=4.5)
+            c.poly([(ex - 18, -26), (ex - 8, -26), (ex - 20, 0), (ex - 24, -6)], (255, 255, 255, 70))
+            c.line([(sd * 62, -22), (sd * 74, -18)], frame, 4)
+        c.arc(-8, -24, 8, -8, 200, 340, frame, 4)
 
     if expr == "cry":
         for s in (-1, 1):
@@ -140,8 +155,8 @@ def youssef_body(c, pose="stand", t=0.0):
         c.rect(s * 30 - 22 + off, 330, s * 30 + 22 + off, 560, JEANS, r=14)
         c.rect(s * 30 - 30 + off * 1.2, 548, s * 30 + 34 + off * 1.2, 580, SHOE, r=12)
     # torso: black crew-neck tee
-    c.rect(-92, 150, 92, 350, TEE, r=40)
-    c.poly([(-92, 190), (-60, 150), (60, 150), (92, 190)], TEE)
+    c.poly([(-100, 175), (-64, 148), (64, 148), (100, 175), (82, 350), (-82, 350)], TEE)
+    c.rect(-104, 160, 104, 230, TEE, r=40)
     c.ellipse(-40, 132, 40, 168, SKIN_SH)
     c.arc(-44, 128, 44, 176, 0, 180, TEE_SH, 6)
     c.rect(-92, 330, 92, 350, TEE_SH, r=8)
