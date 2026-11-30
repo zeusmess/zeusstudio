@@ -123,6 +123,10 @@ class Canvas:
         self.d.text((px, py), s, font=f, fill=fill, anchor=anchor, direction="rtl", language="ar")
 
     # brand motifs ---------------------------------------------------------
+    def text_local(self, x, y, s, fnt_name="Lalezar", size=40, fill=(255, 255, 255)):
+        px, py = self.P(x, y)
+        self.text(px / S, py / S, s, fnt_name=fnt_name, size=size * self.k, fill=fill)
+
     def arch(self, cx, base, half_w, fill, top=None):
         """The logo's arch: a rectangle capped by a half circle."""
         top = base - 2.2 * half_w if top is None else top
