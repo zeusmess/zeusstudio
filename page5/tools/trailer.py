@@ -261,7 +261,9 @@ def render(preview_times=None):
         for tt in preview_times:
             frame_at(tt).convert("RGB").save(OUT / f"preview_{tt:05.2f}.png")
         return
-    wav = music.score(DUR, cuts=tuple(CUTS), logo_at=T_LOGO, out_path=OUT / "trailer_music.wav")
+    wav = music.score(DUR, cuts=tuple(CUTS), logo_at=T_LOGO + 0.15, out_path=OUT / "trailer_music.wav",
+                      blips=tuple(T_CAST + i * CD + 0.1 for i in range(5)),
+                      sections={"intro_end": T_ALLEY, "groove_end": T_CAT, "teaser_start": T_EP})
     out = OUT / "trailer_30s.mp4"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-i", str(wav), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
