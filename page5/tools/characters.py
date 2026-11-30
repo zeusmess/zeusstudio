@@ -194,7 +194,7 @@ D = dict(skin=(176, 118, 84), sh=(148, 94, 64), hi=(196, 140, 104),
          gal=(122, 78, 52), gal_sh=(96, 58, 38), glasses=(20, 16, 22))
 
 
-def dahshan_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+def dahshan_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0, glasses=True):
     k = D
     c.rect(-34, 70, 34, 150, k["sh"])
     for s in (-1, 1):
@@ -215,7 +215,11 @@ def dahshan_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
     c.poly([(-34, 58), (-12, 46), (0, 50), (12, 46), (34, 58), (30, 66), (0, 58), (-30, 66)], k["hair"])
     brows(c, expr, k["hair"], y=-48, thick=10)
     # blind: round dark glasses, the eyes never show
-    rx_glasses(c, frame=(60, 44, 36), lens=k["glasses"], round_=True)
+    if glasses:
+        rx_glasses(c, frame=(60, 44, 36), lens=k["glasses"], round_=True)
+    else:                                   # glasses off: closed, peaceful eyes
+        for sd in (-1, 1):
+            c.arc(sd * 34 - 18, -22, sd * 34 + 18, -2, 20, 160, (90, 56, 40), 4)
     # taqiya (skull cap)
     c.poly(_oval_pts(76, 70, -70, 180, 360) + [(76, -70), (-76, -70)], k["cap"])
     c.rect(-78, -78, 78, -64, k["cap_sh"], r=6)
@@ -435,6 +439,36 @@ def kahraman(c, blink=0.0, rim=(92, 80, 150)):
     for s in (-1, 1):
         for j in (-1, 0, 1):
             c.line([(s * 14, -112 + j * 4), (s * 52, -118 + j * 9)], (200, 196, 220, 170), 2)
+
+
+# ============================================================================
+# HASSAN (Youssef's late father, flashbacks only)
+# ============================================================================
+_HASSAN = dict(hair=(118, 112, 120), hair_hi=(160, 154, 162), brow=(70, 64, 70), beard=(110, 104, 110),
+               skin=(206, 152, 116), sh=(176, 120, 88))
+
+
+class _as_hassan:
+    def __enter__(self):
+        self.old = dict(Y)
+        Y.update(_HASSAN)
+
+    def __exit__(self, *a):
+        Y.clear(); Y.update(self.old)
+
+
+def hassan_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    with _as_hassan():
+        youssef_head(c, expr, blink, mouth, look)
+        for i in range(2):
+            c.arc(-36, -70 + i * 10, 36, -40 + i * 10, 210, 330, Y["sh"], 3)
+        c.poly([(-30, 54), (-10, 44), (0, 47), (10, 44), (30, 54), (26, 62), (0, 55), (-26, 62)], (100, 94, 100))
+
+
+def hassan_body(c, pose="stand", t=0.0):
+    with _as_hassan():
+        youssef_body(c, pose, t)
+        hassan_head(c)
 
 
 # registry used by the sheets and the animation engine

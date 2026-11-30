@@ -115,6 +115,8 @@ class Canvas:
 
     def text(self, x, y, s, fnt_name="Lalezar", size=64, fill=(255, 255, 255), shadow=None, anchor="mm"):
         s = s.replace("«", "").replace("»", "")  # guillemets break RTL shaping in PIL
+        if fnt_name == "Lalezar":
+            s = s.replace("…", "...")           # Lalezar has no ellipsis glyph
         f = font(fnt_name, int(size * S))
         px, py = x * S, y * S
         if shadow:
