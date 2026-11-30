@@ -24,29 +24,66 @@ import trailer2 as t2
 import trailer3 as t3
 import music
 
-W, H, FPS, DUR = 1080, 1920, 30, 60.0
+W, H, FPS = 1080, 1920, 30
 OUT = ROOT / "out"
 VO_DIR = ROOT / "assets/vo/ep01"
 CREAM = (255, 240, 190)
 GX = (300, 610, 880)            # the three glasses on the table
 
-# ---- story timeline ------------------------------------------------------------
+
+def vo_len(fid, default):
+    for ext in (".wav", ".mp3", ".m4a"):
+        f = VO_DIR / f"{fid}{ext}"
+        if f.exists():
+            out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)],
+                                 capture_output=True, text=True).stdout.strip()
+            return float(out)
+    return default
+
+
+# ---- story timeline: built from the real voice lengths, so nothing is cut ------------
+D = {k: vo_len(k, v) for k, v in {"01": 3.0, "02": 1.6, "03": 2.2, "04": 2.2, "05": 2.6, "06a": 1.5,
+                                    "06b": 3.0, "07": 5.3, "08": 2.1, "09": 4.2}.items()}
+T = {}
+T["alley"], T["cafe"] = 4.0, 8.5
+T["L01"] = T["cafe"] + 2.7;            T["E01"] = T["L01"] + D["01"]
+T["L02"] = T["E01"] + 0.35;            T["E02"] = T["L02"] + D["02"]
+T["mont"] = T["E02"] + 0.6
+T["rain"] = T["mont"] + 6.0;           T["thunder"] = T["rain"] + 0.9
+T["table2"] = T["rain"] + 3.5
+T["L03"] = T["table2"] + 2.1;          T["E03"] = T["L03"] + D["03"]
+T["L04"] = T["E03"] + 1.0;             T["E04"] = T["L04"] + D["04"]          # a heavy silence first
+T["twist"] = T["L04"] - 0.2
+T["L05"] = T["E04"] + 0.35;            T["E05"] = T["L05"] + D["05"]
+T["L06a"] = T["E05"] + 0.6;            T["E06a"] = T["L06a"] + D["06a"]
+T["flash"] = T["E06a"] + 0.35
+T["L06b"] = T["flash"] + 0.4;          T["E06b"] = T["L06b"] + D["06b"]
+T["L07"] = T["E06b"] + 0.45;           T["E07"] = T["L07"] + D["07"]
+T["L07b"] = T["L07"] + 0.68 * D["07"]
+T["back"] = T["E07"] + 0.45
+T["cat"] = T["back"] + 0.3
+T["L08"] = T["back"] + 0.35;           T["E08"] = T["L08"] + D["08"]
+T["L09"] = T["E08"] + 0.5;             T["E09"] = T["L09"] + D["09"]
+T["pour2"] = T["L09"] - 0.2
+T["smile"] = T["E09"] - 0.9
+T["end"] = T["E09"] + 0.9
+DUR = round(T["end"] + 5.6, 2)
 S_HOOK, S_ALLEY, S_CAFE, S_MONT, S_RAIN, S_TABLE2, S_TWIST, S_FLASH, S_BACK, S_END = (
-    0.0, 4.0, 9.0, 17.0, 23.0, 26.5, 31.0, 38.5, 47.0, 55.0)
+    0.0, T["alley"], T["cafe"], T["mont"], T["rain"], T["table2"], T["twist"], T["flash"], T["back"], T["end"])
 
 # (start, end, speaker, text, vo_file)
 LINES = [
-    (12.2, 15.2, "y", "يا عم دهشان، الكوباية دي بقالها سنين بتبرد…\nمستني مين؟", "01"),
-    (15.4, 17.0, "d", "اللي هييجي… هييجي.", "02"),
-    (28.6, 30.8, "y", "خلاص… أهو جه. ارتحت؟", "03"),
-    (31.6, 33.8, "d", "اتأخرت ليه… يا حسن؟", "04"),
-    (34.0, 36.6, "y", "أنا يوسف يا عم دهشان…\nأبويا مات من تلات سنين.", "05"),
-    (36.8, 38.4, "d", "عارف إنه انت يا ابني.", "06"),
-    (38.6, 41.6, "d", "أبوك قبل ما يمشي…\nقعد على الكرسي ده وقالّي:", "06"),
-    (41.7, 44.9, "h", "يا دهشان… يوم ما يوسف يقعد مكاني\nمن غير ما يستأذن…\nيبقى الدنيا كسرته.", "07"),
-    (45.0, 47.0, "h", "ساعتها اعمله الشاي… وناديه باسمي.", "07"),
-    (47.1, 49.2, "d", "عشان يفتكر إن ليه ضهر.", "08"),
-    (50.0, 54.2, "d", "اشرب… ده شاي أبوك.\nبقاله تلات سنين مستنيك.", "09"),
+    (T["L01"], T["E01"], "y", "يا عم دهشان، الكوباية دي بقالها سنين بتبرد…\nمستني مين؟", "01"),
+    (T["L02"], T["E02"], "d", "اللي هييجي… هييجي.", "02"),
+    (T["L03"], T["E03"], "y", "خلاص… أهو جه. ارتحت؟", "03"),
+    (T["L04"], T["E04"], "d", "اتأخرت ليه… يا حسن؟", "04"),
+    (T["L05"], T["E05"], "y", "أنا يوسف يا عم دهشان…\nأبويا مات من تلات سنين.", "05"),
+    (T["L06a"], T["E06a"], "d", "عارف إنه انت يا ابني.", "06a"),
+    (T["L06b"], T["E06b"], "d", "أبوك قبل ما يمشي…\nقعد على الكرسي ده وقالّي:", "06b"),
+    (T["L07"], T["L07b"], "h", "يا دهشان… يوم ما يوسف يقعد مكاني\nمن غير ما يستأذن…\nيبقى الدنيا كسرته.", "07"),
+    (T["L07b"], T["E07"], "h", "ساعتها اعمله الشاي… وناديه باسمي.", "07"),
+    (T["L08"], T["E08"], "d", "عشان يفتكر إن ليه ضهر.", "08"),
+    (T["L09"], T["E09"], "d", "اشرب… ده شاي أبوك.\nبقاله تلات سنين مستنيك.", "09"),
 ]
 SPEAKER = {"y": ("يوسف", (255, 214, 102)), "d": ("عم دهشان", (255, 240, 190)), "h": ("حسن", (240, 200, 150))}
 
@@ -318,7 +355,7 @@ def s_cafe(t, abs_t):
         pour = 260 + 680 * p
         for i, x in enumerate(GX):
             levels[i] = q(min(1, max(0, (pour - x + 60) / 120)), 6)
-    expr_d = "smile" if 15.4 <= abs_t <= 17 else "neutral"
+    expr_d = "smile" if T["L02"] <= abs_t <= T["E02"] + 0.3 else "neutral"
     return table_scene(t, abs_t, None, "neutral", expr_d, tuple(levels),
                        steam_xs=tuple(x for x, l in zip(GX, levels) if l > 0.5), pour=pour)
 
@@ -406,7 +443,7 @@ def s_rain(t, abs_t):
     for rx in (180, 640, 980):
         d.ellipse([rx - 60, 1800, rx + 60, 1840], fill=(255, 214, 102, 40))
     fr.alpha_composite(ov)
-    flash(fr, abs_t, 23.9)
+    flash(fr, abs_t, T["thunder"])
     paste(fr, text_layer("ليلة ١٠٩٦", 80, color=NIGHT["text"]), W / 2, 260, ease(t / 0.4) * (1 - ease((t - 2.6) / 0.4)))
     return fr
 
@@ -419,7 +456,7 @@ def s_table2(t, abs_t):
         lvl = 1.0 if t < 1.5 else 0.0
         lift = (GX[1], 1384 - 330 * p, lvl)
     levels = (1, 1 if t < 1.5 else 0, 1)
-    expr = "angry" if abs_t < 31.4 else ("shock" if abs_t < 34.0 else "sad")
+    expr = "angry" if abs_t < T["L04"] - 0.2 else ("shock" if abs_t < T["L05"] else "sad")
     fr = table_scene(t, abs_t, "y", expr, "neutral", levels, steam_xs=(GX[0], GX[2]), show_stool_youssef=False,
                      lift=lift)
     rain(fr, abs_t, 0.35)
@@ -427,12 +464,12 @@ def s_table2(t, abs_t):
 
 
 def s_twist(t, abs_t):
-    variant = "noglasses" if abs_t >= 36.8 else ""
-    expr_y = "shock" if abs_t < 34.0 else "sad"
+    variant = "noglasses" if abs_t >= T["L06a"] else ""
+    expr_y = "shock" if abs_t < T["L05"] else "sad"
     fr = table_scene(t, abs_t, "y", expr_y, "neutral", (1, 0, 1), steam_xs=(GX[0], GX[2]), show_stool_youssef=False,
                      dahshan_variant=variant)
-    if abs_t < 34.0:                         # slow push on Youssef's face after «يا حسن»
-        z = 1 + 0.35 * ease((abs_t - 31.6) / 2.0)
+    if abs_t < T["L05"]:                     # slow push on Youssef's face after «يا حسن»
+        z = 1 + 0.35 * ease((abs_t - T["L04"]) / 2.0)
         cw, ch = W / z, H / z
         fr = fr.crop((int(610 - cw / 2), int(930 - ch / 2 + 260 / z), int(610 + cw / 2), int(930 + ch / 2 + 260 / z))).resize((W, H))
     rain(fr, abs_t, 0.25)
@@ -440,7 +477,7 @@ def s_twist(t, abs_t):
 
 
 def s_flash(t, abs_t):
-    fr = table_scene(t, abs_t, "h", "smile" if abs_t > 45 else "neutral", "neutral", (1, 1, 1),
+    fr = table_scene(t, abs_t, "h", "smile" if abs_t > T["L07b"] else "neutral", "neutral", (1, 1, 1),
                      show_stool_youssef=False, cat="none")
     fr = sepia(fr, abs_t)
     paste(fr, text_layer("من ٣ سنين", 56, "Cairo", (255, 226, 170), False), W / 2, 240, ease(t / 0.4))
@@ -448,21 +485,19 @@ def s_flash(t, abs_t):
 
 
 def s_back(t, abs_t):
-    expr = "cry" if abs_t < 53.6 else "smile"
+    expr = "cry" if abs_t < T["smile"] else "smile"
     pour = None
     levels = [1, 0, 1]
-    if 50.0 <= abs_t <= 51.6:                # Dahshan pours a NEW glass for him
-        p = (abs_t - 50.0) / 1.6
+    if T["pour2"] <= abs_t <= T["pour2"] + 1.6:   # Dahshan pours a NEW glass for him
+        p = (abs_t - T["pour2"]) / 1.6
         pour = 500 + 160 * p
         levels[1] = q(p, 6)
-    elif abs_t > 51.6:
+    elif abs_t > T["pour2"] + 1.6:
         levels[1] = 1
-    cat = "lap" if abs_t >= 49.4 else "none"
-    fr = table_scene(t, abs_t, "y", expr, "smile" if abs_t > 50 else "neutral", tuple(levels),
-                     steam_xs=GX if abs_t > 51.6 else (330, 900),
+    cat = "lap" if abs_t >= T["cat"] else "none"
+    fr = table_scene(t, abs_t, "y", expr, "smile" if abs_t > T["L09"] else "neutral", tuple(levels),
+                     steam_xs=GX if abs_t > T["pour2"] + 1.6 else (GX[0], GX[2]),
                      show_stool_youssef=False, dahshan_variant="noglasses", pour=pour, cat=cat)
-    if abs_t < 49.4 + 0.35 and abs_t >= 49.4:   # Kahraman jumps in
-        pass
     return fr
 
 
@@ -546,38 +581,38 @@ def soundtrack(path):
     for at in (0.2, 0.55, 0.9, 2.3):
         clink(at, 0.45)
     # alley + café: hook on the music box, warm pad
-    pad(["D3", "A3", "D4"], 4.0, 17.0, 0.12)
+    pad(["D3", "A3", "D4"], 4.0, T["mont"], 0.12)
     music.play_hook(lead, 4.3, music.musicbox, 0.45, bars=[0, 1, 2, 3], stretch=1.45)
     # pouring tea (filtered noise) over the three glasses
     pour = music.lp(np.random.default_rng(2).normal(0, 1, int(3.0 * SR)), 1800) * 0.15
-    music.add(tr, pour * np.sin(np.pi * np.linspace(0, 1, len(pour))), 9.0)
-    for at in (9.9, 10.9, 11.8):
+    music.add(tr, pour * np.sin(np.pi * np.linspace(0, 1, len(pour))), T["cafe"])
+    for at in (T["cafe"] + 0.9, T["cafe"] + 1.9, T["cafe"] + 2.8):
         clink(at, 0.3)
     # montage: soft groove (heartbeat doum) + music box answer phrase
     for i in range(8):
-        music.add(tr, music.doum(), 17.0 + i * 0.75, 0.35)
-    music.play_hook(lead, 17.1, music.musicbox, 0.4, bars=[2, 3], stretch=1.4)
+        music.add(tr, music.doum(), T["mont"] + i * 0.75, 0.35)
+    music.play_hook(lead, T["mont"] + 0.1, music.musicbox, 0.4, bars=[2, 3], stretch=1.4)
     # rain: noise bed + thunder; music almost gone
     rain_n = music.lp(np.random.default_rng(5).normal(0, 1, n), 4000) * 0.06
-    rain_mask = ((t >= 23.0) & (t < 38.5)) * np.clip(np.minimum((t - 23.0) / 0.5, 1) * np.where(t > 26.5, 0.5, 1.0), 0, 1)
+    rain_mask = ((t >= T["rain"]) & (t < T["flash"])) * np.clip(np.minimum((t - T["rain"]) / 0.5, 1) * np.where(t > T["table2"], 0.5, 1.0), 0, 1)
     tr += rain_n * rain_mask
     k = np.arange(int(3 * SR)) / SR
     thunder = music.lp(np.random.default_rng(9).normal(0, 1, len(k)), 160) * np.exp(-k * 1.2) * 1.4
-    music.add(tr, thunder, 23.95)
-    pad(["D2", "A2"], 23.0, 31.0, 0.1)
+    music.add(tr, thunder, T["thunder"] + 0.05)
+    pad(["D2", "A2"], T["rain"], T["L04"] - 0.3, 0.1)
     # «يا حسن…» silence, then the twist: rising strings
-    pad(["G2", "D3", "Bb3"], 36.5, 47.0, 0.14)
-    pad(["D3", "F#3", "A3", "D4"], 41.5, 49.5, 0.12)
-    music.play_hook(lead, 38.6, music.musicbox, 0.38, bars=[0, 1, 2, 3], stretch=1.15)
+    pad(["G2", "D3", "Bb3"], T["L06a"] - 0.3, T["L07"] + 1.0, 0.14)
+    pad(["D3", "F#3", "A3", "D4"], T["L07"], T["back"] + 1.5, 0.12)
+    music.play_hook(lead, T["L06b"], music.musicbox, 0.32, bars=[0, 1, 2, 3], stretch=1.15)
     # back to now: full hook, warm, then a new glass is poured (clink)
-    pad(["D3", "A3", "D4", "F#4"], 49.0, 56.0, 0.15)
-    music.play_hook(lead, 49.3, music.lead, 0.32, bars=[0, 1, 2, 3], stretch=0.75)
-    music.add(tr, pour[: int(1.6 * SR)] * 0.8, 50.0)
-    clink(51.7, 0.4)
+    pad(["D3", "A3", "D4", "F#4"], T["back"], T["end"] + 1.0, 0.15)
+    music.play_hook(lead, T["back"] + 0.3, music.lead, 0.28, bars=[0, 1, 2, 3], stretch=0.75)
+    music.add(tr, pour[: int(1.6 * SR)] * 0.8, T["pour2"])
+    clink(T["pour2"] + 1.7, 0.4)
     # Kahraman lands on his lap: a tiny blip
-    music.add(tr, music.blip(), 49.4, 0.25)
+    music.add(tr, music.blip(), T["cat"], 0.25)
     # end: sonic logo
-    music.add(tr, music.sonic_logo(), 57.5, 0.9)
+    music.add(tr, music.sonic_logo(), T["end"] + 2.5, 0.9)
     mix = music.hp(tr + music.echo(lead, delay=0.42, fb=0.3, mix=0.35), 38)
     # voice-over files, if present
     vo = np.zeros(n)
@@ -627,6 +662,6 @@ def render(preview=None):
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
-        render([2.8, 6.0, 10.5, 13.5, 19.0, 24.5, 28.0, 29.5, 32.5, 37.5, 42.0, 51.0, 57.5])
+        render([T["L01"] + 1, T["L03"] + 0.5, T["L04"] + 1, T["L06a"] + 0.5, T["L07"] + 2, T["L09"] + 1, T["end"] + 3])
     else:
         print(render())
