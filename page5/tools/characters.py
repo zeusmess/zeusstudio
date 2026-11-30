@@ -2,8 +2,8 @@
 .at(x, y, scale) where (0, 0) is the centre of the face.
 
 Youssef is drawn from the reference photo: voluminous tight black curls,
-taper fade on the sides, thick straight brows, brown eyes, warm tan skin,
-thin moustache joined to a chin goatee, slim jaw, black crew-neck tee.
+full rounded afro (no fade), thick straight brows, brown eyes, warm tan skin,
+clean-shaven, prescription glasses, slim jaw, black crew-neck tee.
 """
 import math
 import random
@@ -43,8 +43,18 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0, glasses=True
     blink 0..1 closes the eyes; mouth 0..1 opens the mouth (lip-sync); look -1..1 moves the irises."""
     # neck
     c.rect(-34, 70, 34, 150, SKIN_SH)
-    # back hair mass (behind the face)
-    c.ellipse(-100, -185, 100, -20, HAIR)
+    # full curly afro: big round mass that also covers the sides (no fade)
+    c.ellipse(-122, -205, 122, 30, HAIR)
+    for i in range(30):
+        a = math.pi * (0.55 + 1.9 * i / 29)
+        x, y = math.cos(a) * 118, -88 + math.sin(a) * 112
+        if y > 30:
+            continue
+        r = 17 + (i * 7 % 5) * 1.8
+        c.circle(x, y, r, HAIR)
+        c.arc(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, 200, 330, HAIR_HI, 3)
+    _curls(c, -100, -10, 22, 40, 10, 12, 18, 3, HAIR, HAIR_HI)
+    _curls(c, 100, -10, 22, 40, 10, 12, 18, 5, HAIR, HAIR_HI)
     # ears
     for s in (-1, 1):
         c.ellipse(s * 72 - 16, -10, s * 72 + 16, 42, SKIN_SH)
@@ -55,17 +65,19 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0, glasses=True
     # soft cheekbone shading (gives a sharper, more handsome face)
     for sd in (-1, 1):
         c.poly([(sd * 70, 0), (sd * 52, 30), (sd * 40, 72), (sd * 60, 60), (sd * 72, 20)], (184, 128, 94, 70))
-    # taper fade on the temples
+    # curls falling over the temples (hair reaches the sides)
     for s in (-1, 1):
-        c.poly([(s * 78, -70), (s * 64, -70), (s * 66, -8), (s * 78, 0)], FADE)
+        for (x, y, r) in ((70, -62, 16), (78, -36, 14), (80, -12, 12)):
+            c.circle(s * x, y, r, HAIR)
+            c.arc(s * x - r * 0.6, y - r * 0.6, s * x + r * 0.6, y + r * 0.6, 200, 330, HAIR_HI, 3)
     # hair top: cloud of tight curls + heavy fringe falling to the brows
-    _curls(c, 0, -106, 90, 50, 64, 14, 22, 7, HAIR, HAIR_HI)
+    _curls(c, 0, -118, 100, 66, 80, 14, 22, 7, HAIR, HAIR_HI)
     _curls(c, 0, -86, 80, 16, 26, 13, 19, 11, HAIR, HAIR_HI)
     # bumpy curly silhouette around the outline
     for i in range(22):
         a = math.pi * (0.92 + 1.16 * i / 21)
-        x, y = math.cos(a) * 98, -100 + math.sin(a) * 78
-        r = 15 + (i * 7 % 5) * 1.6
+        x, y = math.cos(a) * 104, -112 + math.sin(a) * 84
+        r = 16 + (i * 7 % 5) * 1.6
         c.circle(x, y, r, HAIR)
         c.arc(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, 200, 330, HAIR_HI, 3)
     for i, x in enumerate((-56, -36, -16, 6, 26, 46, 62)):
@@ -124,20 +136,12 @@ def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0, glasses=True
             c.ellipse(-14, my - 1, 14, my + 10, (196, 128, 112))
             c.line([(-17, my), (0, my + 2), (17, my)], (120, 60, 56), 4)
 
-    # thin moustache + small chin goatee (like the photo), soft edges
-    B = (BEARD[0], BEARD[1], BEARD[2], 215)
-    c.poly([(-25, my - 7), (-8, my - 14), (0, my - 12), (8, my - 14), (25, my - 7), (20, my - 5), (0, my - 8), (-20, my - 5)], B)
-    c.poly([(-3, my + 10), (3, my + 10), (2, my + 19), (-2, my + 19)], B)
-    c.poly([(-15, my + 26), (15, my + 26), (12, 106), (0, 114), (-12, 106)], B)
-    c.line([(-60, 60), (-38, 100), (-15, 112)], (60, 44, 46, 45), 6)
-    c.line([(60, 60), (38, 100), (15, 112)], (60, 44, 46, 45), 6)
-
     if glasses:
         frame = (24, 20, 26)
         for sd in (-1, 1):
             ex = sd * 34
-            c.rect(ex - 28, -32, ex + 28, 6, (200, 225, 255, 40), r=13, outline=frame, width=4.5)
-            c.poly([(ex - 18, -26), (ex - 8, -26), (ex - 20, 0), (ex - 24, -6)], (255, 255, 255, 70))
+            c.rect(ex - 28, -32, ex + 28, 6, None, r=13, outline=frame, width=4.5)
+            c.line([(ex + 12, -26), (ex + 20, -18)], (255, 255, 255, 120), 3)
             c.line([(sd * 62, -22), (sd * 74, -18)], frame, 4)
         c.arc(-8, -24, 8, -8, 200, 340, frame, 4)
 
