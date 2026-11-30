@@ -12,6 +12,7 @@ TAGS = {
     "dahshan": "صاحب قهوة «اللي هييجي» • كفيف وشايف كل حاجة",
     "nawara": "بنت الإشارة • ١٠ سنين • دفتر نوّارة",
     "barai": "صاحب عمارة البركة • سنّة دهب",
+    "wanas": "صيدلانية «بكرة أحسن» • جوابات من غير إمضا",
 }
 
 
@@ -56,11 +57,11 @@ def lineup():
     c = Canvas(1920, 1080, NIGHT["sky"])
     c.arch(960, 1080, 720, NIGHT["sky2"], top=120)
     c.text(960, 70, "سكان حارة ٨ بِت", size=70, fill=NIGHT["text"], shadow=NIGHT["accent"])
-    order = [("barai", 380), ("youssef", 760), ("dahshan", 1160), ("nawara", 1520)]
+    order = [("barai", 290), ("youssef", 620), ("wanas", 940), ("dahshan", 1260), ("nawara", 1570)]
     for key, x in order:
         ch = CAST[key]
-        k = 0.95 * ch["scale"]
-        c.at(x, 380 + (1 - ch["scale"]) * 420 * 0.95, k)
+        k = 0.85 * ch["scale"]
+        c.at(x, 430 + (1 - ch["scale"]) * 420 * 0.85, k)
         ch["body"](c)
         c.at(0, 0, 1)
         c.text(x, 1000, ch["name"], size=52, fill=NIGHT["text"])

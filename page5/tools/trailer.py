@@ -17,14 +17,16 @@ LOGO = ROOT / "assets/logo/logo_v2_full.png"
 LIGHT = NIGHT["light"]
 
 # ---- timeline (seconds) ----------------------------------------------------
-T_MAP, T_ALLEY, T_CAST, T_CAT, T_EP, T_LOGO = 0.0, 3.0, 9.0, 21.0, 23.5, 27.0
+T_MAP, T_ALLEY, T_CAST, T_CAT, T_EP, T_LOGO = 0.0, 3.0, 8.5, 21.5, 23.5, 27.0
+CD = 2.6  # seconds per character
 CAST_ORDER = [
     ("youssef", "smile", "شايف اللي محدش واخد باله منه"),
+    ("wanas", "smile", "روشتة للعيا… وجواب للقلب"),
     ("dahshan", "smile", "كفيف… بس هو اللي شايف"),
     ("nawara", "smile", "١٠ سنين… ودفترها فيه أسرار الحارة"),
     ("barai", "angry", "الإيجار مش بيستنى… وهو كمان"),
 ]
-CUTS = [T_ALLEY, T_CAST, T_CAST + 3, T_CAST + 6, T_CAST + 9, T_CAT, T_EP]
+CUTS = [T_ALLEY] + [T_CAST + i * CD for i in range(5)] + [T_CAT, T_EP]
 
 
 def ease(p):
@@ -77,7 +79,7 @@ def sprite(key, expr="neutral", blink=0.0):
         c.at(w / 2, oy, k)
         ch["head"](c, expr, blink=blink)
     img = layer(w, h, draw)
-    img.info["feet"] = oy + {"nawara": 446, "dahshan": 586}.get(key, 580) * k
+    img.info["feet"] = oy + {"nawara": 446, "dahshan": 586, "wanas": 580}.get(key, 580) * k
     return img
 
 
@@ -161,7 +163,7 @@ def shot_map(t):
 
 
 def shot_alley(t):
-    d = 6.0
+    d = 5.5
     p = ease(t / d)
     y = (ALLEY.height - H) * p
     x = (ALLEY.width - W) / 2
@@ -188,7 +190,7 @@ def shot_cast(t, i):
     bob = math.sin(t * 2.4) * 6
     feet = sp.info["feet"]
     paste(fr, sp, x, 1590 - feet + sp.height / 2 + bob)
-    paste(fr, text_layer(f"{'١٢٣٤'[i]} من ٤", 40, "Cairo", NIGHT["star"], False), W / 2, 250, ease((t - 0.2) / 0.4))
+    paste(fr, text_layer(f"{'١٢٣٤٥'[i]} من ٥", 40, "Cairo", NIGHT["star"], False), W / 2, 250, ease((t - 0.2) / 0.4))
     paste(fr, text_layer(CAST[key]["name"], 130, h=260), W / 2, 1670, ease((t - 0.35) / 0.4),
           scale=0.85 + 0.15 * ease_back((t - 0.35) / 0.5))
     paste(fr, text_layer(tag, 46, "Cairo", (255, 240, 190), False), W / 2, 1810, ease((t - 0.7) / 0.4))
@@ -240,8 +242,8 @@ def frame_at(t):
     elif t < T_CAST:
         fr = shot_alley(t - T_ALLEY)
     elif t < T_CAT:
-        i = int((t - T_CAST) // 3)
-        fr = shot_cast(t - T_CAST - i * 3, i)
+        i = min(4, int((t - T_CAST) // CD))
+        fr = shot_cast(t - T_CAST - i * CD, i)
     elif t < T_EP:
         fr = shot_cat(t - T_CAT)
     elif t < T_LOGO:

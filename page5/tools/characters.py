@@ -351,7 +351,61 @@ def barai_body(c, pose="stand", t=0.0):
 
 
 # ============================================================================
-# 5) KAHRAMAN (the cat), clearer: rim light, slit pupils, whiskers
+# 5) WANAS (the pharmacist of «بكرة أحسن», writes unsigned letters at night)
+# ============================================================================
+WN = dict(skin=(208, 150, 112), sh=(178, 120, 86), hi=(226, 176, 140),
+          hijab=(38, 150, 140), hijab_d=(26, 112, 106), hijab_hi=(90, 190, 176),
+          coat=(246, 246, 242), coat_sh=(214, 216, 214), dress=(30, 92, 96), pin=(255, 170, 0))
+
+
+def wanas_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    k = WN
+    # hijab: back drape down to the shoulders
+    c.ellipse(-104, -156, 104, 100, k["hijab"])
+    c.poly([(-104, 10), (104, 10), (128, 170), (-128, 170)], k["hijab"])
+    c.poly([(-70, 80), (70, 80), (96, 170), (-96, 170)], k["hijab_d"])     # wrap under the chin
+    c.ellipse(-64, -96, 64, 110, k["skin"])                                # oval face
+    # hijab band framing the face + soft folds
+    c.arc(-74, -108, 74, 122, 180, 360, k["hijab_d"], 10)
+    c.arc(-96, -146, 96, 60, 200, 340, k["hijab_hi"], 4)
+    c.arc(-80, 70, 80, 150, 20, 160, k["hijab_hi"], 3)
+    c.circle(-62, 74, 8, k["pin"]); c.circle(-62, 74, 3.5, (255, 240, 190))   # brooch pin
+    brows(c, expr, (40, 26, 24), y=-44, thick=6, span=(12, 52))
+    eyes(c, expr, blink, look, size=1.08, dx=30, y=-10, iris=(92, 52, 28))
+    if blink < 0.5:                                                        # kohl wings
+        for sd in (-1, 1):
+            c.line([(sd * 48, -12), (sd * 58, -20)], (26, 20, 24), 3)
+            c.line([(sd * 14, -2), (sd * 46, -2)], (60, 40, 40, 120), 2)
+    nose(c, k["sh"], k["hi"], 0.85)
+    mouth_shape(c, expr, mouth, y=58, lip=(206, 104, 112), line=(140, 60, 66), w=14)
+    c.circle(30, 40, 3, (90, 50, 40))                                      # beauty mark
+
+
+def wanas_body(c, pose="stand", t=0.0):
+    k = WN
+    c.rect(-46, 556, -6, 580, (60, 40, 50), r=10)
+    c.rect(6, 556, 46, 580, (60, 40, 50), r=10)
+    c.poly([(-70, 300), (70, 300), (96, 562), (-96, 562)], k["dress"])     # long dress
+    c.poly([(-94, 176), (94, 176), (112, 470), (-112, 470)], k["coat"])     # pharmacist coat
+    c.rect(-100, 156, 100, 250, k["coat"], r=40)
+    c.poly([(-30, 160), (0, 250), (30, 160), (10, 340), (-10, 340)], k["dress"])
+    c.poly([(-30, 160), (-6, 250), (-52, 210)], k["coat_sh"])
+    c.poly([(30, 160), (6, 250), (52, 210)], k["coat_sh"])
+    c.line([(0, 250), (0, 470)], k["coat_sh"], 3)
+    c.rect(36, 300, 84, 350, k["coat_sh"], r=6)                             # pocket + pens
+    c.rect(46, 280, 52, 312, (40, 90, 200), r=2); c.rect(60, 284, 66, 312, (38, 150, 140), r=2)
+    for s in (-1, 1):
+        c.poly([(s * 94, 180), (s * 128, 210), (s * 132, 400), (s * 96, 400)], k["coat"])
+        c.circle(s * 114, 410, 18, k["skin"])
+    # an unsigned envelope in her left hand
+    c.rect(-176, 380, -100, 432, (246, 230, 200), r=4)
+    c.poly([(-176, 380), (-100, 380), (-138, 408)], (226, 206, 172))
+    c.circle(-138, 408, 6, k["pin"])
+    wanas_head(c)
+
+
+# ============================================================================
+# 6) KAHRAMAN (the cat), clearer: rim light, slit pupils, whiskers
 # ============================================================================
 def kahraman(c, blink=0.0, rim=(92, 80, 150)):
     """(0,0) = bottom centre. Rim colour keeps her visible on dark scenes."""
@@ -389,4 +443,5 @@ CAST = {
     "dahshan": dict(name="عم دهشان", head=dahshan_head, body=dahshan_body, scale=1.0),
     "nawara": dict(name="نوّارة", head=nawara_head, body=nawara_body, scale=0.8),
     "barai": dict(name="برعي", head=barai_head, body=barai_body, scale=1.0),
+    "wanas": dict(name="وَنَس", head=wanas_head, body=wanas_body, scale=0.95),
 }
