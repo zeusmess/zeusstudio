@@ -1,34 +1,27 @@
-"""Character rigs, flat 2D. Each draw_* takes a Canvas already positioned with
-.at(x, y, scale) where (0, 0) is the centre of the face.
+"""Character rigs for «حارة ٨ بِت», flat 2D.
 
-Youssef is drawn from the reference photo: voluminous tight black curls,
-full rounded afro (no fade), thick straight brows, brown eyes, warm tan skin,
-clean-shaven, prescription glasses, slim jaw, black crew-neck tee.
+Every head is drawn around (0, 0) = centre of the face, every body around the
+same point, so the animation engine can move, scale and flip them freely.
+Shared expression system: neutral | smile | sad | shock | angry | cry,
+plus blink (0..1), mouth (0..1, lip-sync) and look (-1..1).
 """
 import math
 import random
 
-SKIN = (214, 160, 122)
-SKIN_SH = (184, 128, 94)
-SKIN_HI = (230, 182, 146)
-HAIR = (22, 18, 26)
-HAIR_HI = (48, 40, 54)
-FADE = (120, 96, 86)
-BROW = (26, 20, 24)
+EXPRS = ["neutral", "smile", "sad", "shock", "angry", "cry"]
+EXPR_AR = {"neutral": "عادي", "smile": "بيضحك", "sad": "زعلان",
+           "shock": "مصدوم", "angry": "متعصب", "cry": "بيعيط"}
+
+MOUTH_IN = (70, 26, 30)
+TEETH = (250, 246, 240)
 EYE_W = (250, 244, 236)
-IRIS = (78, 44, 26)
-BEARD = (34, 26, 30)
-LIP = (176, 104, 92)
-TEE = (30, 28, 36)
-TEE_SH = (18, 16, 24)
-JEANS = (46, 58, 90)
-SHOE = (240, 236, 228)
 TEAR = (150, 210, 255)
+GOLD = (255, 196, 40)
 
 
 def _curls(c, cx, cy, rx, ry, n, rmin, rmax, seed, fill, hi=None):
     rnd = random.Random(seed)
-    for i in range(n):
+    for _ in range(n):
         a = rnd.uniform(0, 2 * math.pi)
         rr = math.sqrt(rnd.uniform(0, 1))
         x, y = cx + math.cos(a) * rx * rr, cy + math.sin(a) * ry * rr
@@ -38,152 +31,362 @@ def _curls(c, cx, cy, rx, ry, n, rmin, rmax, seed, fill, hi=None):
             c.arc(x - r * 0.7, y - r * 0.7, x + r * 0.7, y + r * 0.7, 200, 320, hi, 3)
 
 
-def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0, glasses=True):
-    """expr: neutral | smile | sad | shock | angry | cry.
-    blink 0..1 closes the eyes; mouth 0..1 opens the mouth (lip-sync); look -1..1 moves the irises."""
-    # neck
-    c.rect(-34, 70, 34, 150, SKIN_SH)
-    # full curly afro: big round mass that also covers the sides (no fade)
-    c.ellipse(-122, -205, 122, 30, HAIR)
+def _oval_pts(rx, ry, cy, a0, a1, n=24, cx=0):
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+# ---- shared face features ---------------------------------------------------
+
+def brows(c, expr, color, y=-46, thick=12, span=(12, 60), lift_extra=0):
+    tilt = {"neutral": 0, "smile": -2, "sad": 10, "shock": -6, "angry": -12, "cry": 12}[expr]
+    lift = {"shock": -10, "sad": -2, "cry": -2}.get(expr, 0) + lift_extra
+    i0, o0 = span
+    for s in (-1, 1):
+        inner, outer, mid = s * i0, s * o0, s * (i0 + o0) / 2
+        b = y + lift
+        c.poly([(inner, b + 2 - tilt), (mid, b - 3 - tilt * 0.4), (outer, b + 1),
+                (outer + s * 3, b + thick * 0.5), (mid, b + thick * 0.75 - tilt * 0.4),
+                (inner, b + thick + 1 - tilt)], color)
+
+
+def eyes(c, expr, blink=0.0, look=0.0, size=1.0, iris=(78, 44, 26), lash=(26, 20, 24), dx=34, y=-12):
+    open_ = max(0.0, 1.0 - blink) * (0.75 if expr == "smile" else 1.0)
+    for s in (-1, 1):
+        ex = s * dx
+        w, h = 18 * size, 12 * size * open_
+        if h < 2:
+            c.line([(ex - w, y), (ex + w, y)], lash, 3)
+            continue
+        c.ellipse(ex - w, y - h, ex + w, y + h, EYE_W)
+        ir = min(9.5 * size, h)
+        c.circle(ex + look * 5, y, ir, iris)
+        c.circle(ex + look * 5, y, ir * 0.45, (30, 18, 14))
+        c.circle(ex + look * 5 + 3 * size, y - 3 * size, 2.6 * size, (255, 255, 255))
+        c.line([(ex - w - 1, y - h * 0.5), (ex, y - h - 1), (ex + w + 1, y - h * 0.5)], lash, 4)
+        if expr in ("sad", "cry"):
+            c.line([(ex - 12, y + h + 4), (ex + 12, y + h + 4)], (170, 120, 100, 160), 2)
+    if expr == "cry":
+        for s in (-1, 1):
+            c.ellipse(s * (dx + 6) - 5, y + 14, s * (dx + 6) + 5, y + 34, TEAR)
+
+
+def mouth_shape(c, expr, mouth=0.0, y=62, lip=(196, 128, 112), line=(120, 60, 56), w=17, gold_tooth=False):
+    if expr == "shock" or mouth > 0.55:
+        o = 12 + 10 * max(mouth, 0.6 if expr == "shock" else 0)
+        c.ellipse(-12, y - 4, 12, y + o, MOUTH_IN)
+    elif expr == "smile":
+        c.poly([(-w - 5, y), (w + 5, y), (w - 3, y + 14), (-w + 3, y + 14)], MOUTH_IN)
+        c.rect(-w - 1, y, w + 1, y + 5, TEETH)
+        if gold_tooth:
+            c.rect(4, y, 11, y + 6, GOLD)
+    elif expr in ("sad", "cry"):
+        c.arc(-w - 1, y + 2, w + 1, y + 26, 200, 340, line, 5)
+    elif expr == "angry":
+        c.rect(-w - 1, y - 2, w + 1, y + 6, MOUTH_IN, r=3)
+    else:
+        if mouth > 0.1:
+            c.ellipse(-16, y - 3, 16, y + 4 + 14 * mouth, MOUTH_IN)
+        else:
+            c.ellipse(-w + 3, y - 1, w - 3, y + 10, lip)
+            c.line([(-w, y), (0, y + 2), (w, y)], line, 4)
+
+
+def nose(c, sh, hi, size=1.0):
+    c.poly([(2, -14), (6, -14), (10 * size, 30 * size), (4, 32 * size)], sh + (170,))
+    c.ellipse(-13 * size, 28 * size, 14 * size, 42 * size, sh + (200,))
+    c.ellipse(-8 * size, 26 * size, 8 * size, 36 * size, hi)
+
+
+def rx_glasses(c, frame=(24, 20, 26), y=-13, dx=34, lens=None, round_=False):
+    for s in (-1, 1):
+        ex = s * dx
+        if round_:
+            c.circle(ex, y, 26, frame)
+            c.circle(ex, y, 21, lens or (0, 0, 0))
+            c.arc(ex - 14, y - 14, ex + 6, y + 6, 200, 260, (255, 255, 255, 90), 3)
+        else:
+            c.rect(ex - 28, y - 19, ex + 28, y + 19, lens, r=13, outline=frame, width=4.5)
+            c.line([(ex + 12, y - 13), (ex + 20, y - 5)], (255, 255, 255, 120), 3)
+        c.line([(s * (dx + (26 if round_ else 28)), y - 9), (s * 76, y - 5)], frame, 4)
+    c.arc(-8, y - 11, 8, y + 5, 200, 340, frame, 4)
+
+
+# ============================================================================
+# 1) YOUSSEF (the hero, from the reference photo)
+# ============================================================================
+Y = dict(skin=(214, 160, 122), sh=(184, 128, 94), hi=(230, 182, 146),
+         hair=(22, 18, 26), hair_hi=(48, 40, 54), brow=(14, 10, 14), beard=(40, 30, 34))
+
+
+def youssef_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    k = Y
+    c.rect(-32, 70, 32, 150, k["sh"])                               # neck
+    # full curly afro behind (also covers the sides)
+    c.ellipse(-122, -205, 122, 30, k["hair"])
     for i in range(30):
         a = math.pi * (0.55 + 1.9 * i / 29)
         x, y = math.cos(a) * 118, -88 + math.sin(a) * 112
         if y > 30:
             continue
         r = 17 + (i * 7 % 5) * 1.8
-        c.circle(x, y, r, HAIR)
-        c.arc(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, 200, 330, HAIR_HI, 3)
-    _curls(c, -100, -10, 22, 40, 10, 12, 18, 3, HAIR, HAIR_HI)
-    _curls(c, 100, -10, 22, 40, 10, 12, 18, 5, HAIR, HAIR_HI)
-    # ears
+        c.circle(x, y, r, k["hair"])
+        c.arc(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, 200, 330, k["hair_hi"], 3)
+    _curls(c, -100, -10, 22, 40, 10, 12, 18, 3, k["hair"], k["hair_hi"])
+    _curls(c, 100, -10, 22, 40, 10, 12, 18, 5, k["hair"], k["hair_hi"])
+    for s in (-1, 1):                                               # ears
+        c.ellipse(s * 70 - 15, -8, s * 70 + 15, 40, k["sh"])
+        c.ellipse(s * 70 - 8, 0, s * 70 + 8, 32, k["skin"])
+    c.ellipse(-70, -108, 70, 118, k["skin"])                        # simple oval face
+    # simple short beard: soft band along the jaw + chin, light moustache
+    outer = _oval_pts(70, 113, 5, 8, 172)
+    inner = _oval_pts(58, 98, 5, 172, 8)
+    c.poly(outer + inner, k["beard"] + (75,))
+    c.poly(_oval_pts(22, 20, 96, 0, 180) + [(-22, 96)], k["beard"] + (70,))
+    c.poly([(-24, 54), (-8, 48), (0, 50), (8, 48), (24, 54), (20, 57), (0, 54), (-20, 57)], k["beard"] + (170,))
+    # temple curls + fringe
     for s in (-1, 1):
-        c.ellipse(s * 72 - 16, -10, s * 72 + 16, 42, SKIN_SH)
-        c.ellipse(s * 72 - 9, -2, s * 72 + 9, 34, SKIN)
-    # face: slim and long, smooth jaw
-    c.ellipse(-72, -105, 72, 104, SKIN)
-    c.ellipse(-63, -10, 63, 122, SKIN)
-    # soft cheekbone shading (gives a sharper, more handsome face)
-    for sd in (-1, 1):
-        c.poly([(sd * 70, 0), (sd * 52, 30), (sd * 40, 72), (sd * 60, 60), (sd * 72, 20)], (184, 128, 94, 70))
-    # curls falling over the temples (hair reaches the sides)
-    for s in (-1, 1):
-        for (x, y, r) in ((70, -62, 16), (78, -36, 14), (80, -12, 12)):
-            c.circle(s * x, y, r, HAIR)
-            c.arc(s * x - r * 0.6, y - r * 0.6, s * x + r * 0.6, y + r * 0.6, 200, 330, HAIR_HI, 3)
-    # hair top: cloud of tight curls + heavy fringe falling to the brows
-    _curls(c, 0, -118, 100, 66, 80, 14, 22, 7, HAIR, HAIR_HI)
-    _curls(c, 0, -86, 80, 16, 26, 13, 19, 11, HAIR, HAIR_HI)
-    # bumpy curly silhouette around the outline
+        for (x, y, r) in ((68, -64, 16), (76, -38, 14), (78, -14, 12)):
+            c.circle(s * x, y, r, k["hair"])
+            c.arc(s * x - r * 0.6, y - r * 0.6, s * x + r * 0.6, y + r * 0.6, 200, 330, k["hair_hi"], 3)
+    _curls(c, 0, -118, 100, 66, 80, 14, 22, 7, k["hair"], k["hair_hi"])
+    _curls(c, 0, -86, 80, 16, 26, 13, 19, 11, k["hair"], k["hair_hi"])
     for i in range(22):
         a = math.pi * (0.92 + 1.16 * i / 21)
         x, y = math.cos(a) * 104, -112 + math.sin(a) * 84
         r = 16 + (i * 7 % 5) * 1.6
-        c.circle(x, y, r, HAIR)
-        c.arc(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, 200, 330, HAIR_HI, 3)
+        c.circle(x, y, r, k["hair"])
+        c.arc(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, 200, 330, k["hair_hi"], 3)
     for i, x in enumerate((-56, -36, -16, 6, 26, 46, 62)):
         y = -72 + (6 if i % 2 else 0)
-        c.circle(x, y, 12, HAIR)
-        c.arc(x - 8, y - 8, x + 8, y + 8, 20, 160, HAIR_HI, 3)
-    # eyebrows: thick and straight, expression tilts them
-    tilt = {"neutral": 0, "smile": -2, "sad": 10, "shock": -6, "angry": -12, "cry": 12}[expr]
-    lift = {"shock": -10, "sad": -2, "cry": -2}.get(expr, 0)
-    for s in (-1, 1):
-        inner, outer = s * 12, s * 60
-        mid = s * 38
-        b = -2 + lift
-        c.poly([(inner, -44 + b - tilt), (mid, -49 + b - tilt * 0.4), (outer, -45 + b),
-                (outer + s * 3, -39 + b), (mid, -37 + b - tilt * 0.4), (inner, -31 + b - tilt)], (14, 10, 14))
-
-    # eyes
-    open_ = max(0.0, 1.0 - blink)
-    if expr == "smile":
-        open_ *= 0.75
-    for s in (-1, 1):
-        ex = s * 34
-        h = 12 * open_
-        if h < 2:
-            c.line([(ex - 16, -12), (ex + 16, -12)], BROW, 3)
-            continue
-        c.ellipse(ex - 18, -12 - h, ex + 18, -12 + h, EYE_W)
-        ir = min(9.5, h)
-        c.circle(ex + look * 5, -12, ir, IRIS)
-        c.circle(ex + look * 5 + 3, -15, 2.4, (255, 255, 255))
-        c.line([(ex - 19, -12 - h * 0.5), (ex, -12 - h - 1), (ex + 19, -12 - h * 0.5)], BROW, 4)
-        if expr in ("sad", "cry"):
-            c.line([(ex - 12, -12 + h + 4), (ex + 12, -12 + h + 4)], (170, 120, 100), 2)
-
-    # nose: straight bridge, defined tip
-    c.poly([(2, -14), (6, -14), (10, 30), (4, 32)], (184, 128, 94, 170))
-    c.ellipse(-13, 28, 14, 42, (184, 128, 94, 200))
-    c.ellipse(-8, 26, 8, 36, SKIN_HI)
-
-    # mouth
-    my = 62
-    if expr == "shock" or mouth > 0.55:
-        o = 12 + 10 * max(mouth, 0.6 if expr == "shock" else 0)
-        c.ellipse(-12, my - 4, 12, my + o, (70, 26, 30))
-    elif expr == "smile":
-        c.poly([(-22, my), (22, my), (14, my + 14), (-14, my + 14)], (70, 26, 30))
-        c.rect(-18, my, 18, my + 5, (250, 246, 240))
-    elif expr in ("sad", "cry"):
-        c.arc(-18, my + 2, 18, my + 26, 200, 340, LIP, 5)
-    elif expr == "angry":
-        c.rect(-18, my - 2, 18, my + 6, (70, 26, 30), r=3)
-    else:
-        if mouth > 0.1:
-            c.ellipse(-16, my - 3, 16, my + 4 + 14 * mouth, (70, 26, 30))
-        else:
-            c.ellipse(-14, my - 1, 14, my + 10, (196, 128, 112))
-            c.line([(-17, my), (0, my + 2), (17, my)], (120, 60, 56), 4)
-
-    if glasses:
-        frame = (24, 20, 26)
-        for sd in (-1, 1):
-            ex = sd * 34
-            c.rect(ex - 28, -32, ex + 28, 6, None, r=13, outline=frame, width=4.5)
-            c.line([(ex + 12, -26), (ex + 20, -18)], (255, 255, 255, 120), 3)
-            c.line([(sd * 62, -22), (sd * 74, -18)], frame, 4)
-        c.arc(-8, -24, 8, -8, 200, 340, frame, 4)
-
-    if expr == "cry":
-        for s in (-1, 1):
-            c.ellipse(s * 40 - 5, 2, s * 40 + 5, 22, TEAR)
+        c.circle(x, y, 12, k["hair"])
+        c.arc(x - 8, y - 8, x + 8, y + 8, 20, 160, k["hair_hi"], 3)
+    brows(c, expr, k["brow"])
+    eyes(c, expr, blink, look)
+    nose(c, k["sh"], k["hi"])
+    mouth_shape(c, expr, mouth)
+    rx_glasses(c)
 
 
 def youssef_body(c, pose="stand", t=0.0):
-    """Full figure. Call with c.at(x, y_of_face_centre, k). t drives walk/idle."""
-    sway = math.sin(t * 2 * math.pi) * (10 if pose == "walk" else 1.5)
-    # legs
+    tee, tee_sh, jeans, shoe = (30, 28, 36), (18, 16, 24), (46, 58, 90), (240, 236, 228)
+    sway = math.sin(t * 2 * math.pi) * (10 if pose == "walk" else 0)
     for s in (-1, 1):
-        off = sway * s if pose == "walk" else 0
-        c.rect(s * 30 - 22 + off, 330, s * 30 + 22 + off, 560, JEANS, r=14)
-        c.rect(s * 30 - 30 + off * 1.2, 548, s * 30 + 34 + off * 1.2, 580, SHOE, r=12)
-    # torso: black crew-neck tee
-    c.poly([(-100, 175), (-64, 148), (64, 148), (100, 175), (82, 350), (-82, 350)], TEE)
-    c.rect(-104, 160, 104, 230, TEE, r=40)
-    c.ellipse(-40, 132, 40, 168, SKIN_SH)
-    c.arc(-44, 128, 44, 176, 0, 180, TEE_SH, 6)
-    c.rect(-92, 330, 92, 350, TEE_SH, r=8)
-    # arms
+        c.rect(s * 30 - 22 + sway * s, 330, s * 30 + 22 + sway * s, 560, jeans, r=14)
+        c.rect(s * 30 - 30 + sway * s * 1.2, 548, s * 30 + 34 + sway * s * 1.2, 580, shoe, r=12)
+    c.poly([(-100, 175), (-64, 148), (64, 148), (100, 175), (82, 350), (-82, 350)], tee)
+    c.rect(-104, 160, 104, 230, tee, r=40)
+    c.ellipse(-38, 132, 38, 168, Y["sh"])
+    c.arc(-42, 128, 42, 176, 0, 180, tee_sh, 6)
+    c.rect(-84, 332, 84, 350, tee_sh, r=8)
     for s in (-1, 1):
-        sw = -sway * s if pose == "walk" else 0
-        c.rect(s * 108 - 24, 170, s * 108 + 24, 260, TEE, r=22)
-        c.rect(s * 108 - 18 + sw * 0.3, 250, s * 108 + 18 + sw * 0.6, 370, SKIN, r=18)
-        c.circle(s * 108 + sw * 0.6, 376, 20, SKIN)
-    youssef_head(c, "neutral")
+        c.rect(s * 108 - 24, 170, s * 108 + 24, 260, tee, r=22)
+        c.rect(s * 108 - 18, 250, s * 108 + 18, 370, Y["skin"], r=18)
+        c.circle(s * 108, 376, 20, Y["skin"])
+    youssef_head(c)
 
 
-def kahraman(c, blink=0.0):
-    """The cat, the same silhouette as the logo. (0,0) = bottom centre."""
-    cat, eye = (10, 8, 18), (255, 170, 0)
-    c.ellipse(-48, -100, 48, 0, cat)
-    c.ellipse(-36, -148, 36, -80, cat)
-    c.poly([(-34, -126), (-30, -168), (-8, -144)], cat)
-    c.poly([(34, -126), (30, -168), (8, -144)], cat)
-    h = 7 * (1 - blink)
+# ============================================================================
+# 2) AM DAHSHAN (café owner, blind, sixties)
+# ============================================================================
+D = dict(skin=(176, 118, 84), sh=(148, 94, 64), hi=(196, 140, 104),
+         hair=(214, 210, 204), cap=(244, 236, 220), cap_sh=(212, 200, 180),
+         gal=(122, 78, 52), gal_sh=(96, 58, 38), glasses=(20, 16, 22))
+
+
+def dahshan_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    k = D
+    c.rect(-34, 70, 34, 150, k["sh"])
+    for s in (-1, 1):
+        c.ellipse(s * 74 - 17, -14, s * 74 + 17, 44, k["sh"])
+        c.ellipse(s * 74 - 9, -6, s * 74 + 9, 36, k["skin"])
+        c.ellipse(s * 72 - 14, -60, s * 72 + 10, 0, k["hair"])        # grey sides
+    c.ellipse(-74, -104, 74, 120, k["skin"])
+    c.ellipse(-66, 0, 66, 124, k["skin"])
+    # wrinkles: forehead + smile lines
+    for i in range(3):
+        c.arc(-40, -80 + i * 11, 40, -40 + i * 11, 210, 330, k["sh"], 3)
+    for s in (-1, 1):
+        c.line([(s * 22, 30), (s * 34, 60), (s * 30, 84)], k["sh"], 3)
+    # white stubble + thick white moustache
+    c.poly(_oval_pts(66, 120, 4, 15, 165) + _oval_pts(48, 92, 4, 165, 15), (230, 226, 220, 90))
+    nose(c, k["sh"], k["hi"], 1.1)
+    mouth_shape(c, expr, mouth, y=66, lip=(160, 100, 84), line=(110, 60, 50))
+    c.poly([(-34, 58), (-12, 46), (0, 50), (12, 46), (34, 58), (30, 66), (0, 58), (-30, 66)], k["hair"])
+    brows(c, expr, k["hair"], y=-48, thick=10)
+    # blind: round dark glasses, the eyes never show
+    rx_glasses(c, frame=(60, 44, 36), lens=k["glasses"], round_=True)
+    # taqiya (skull cap)
+    c.poly(_oval_pts(76, 70, -70, 180, 360) + [(76, -70), (-76, -70)], k["cap"])
+    c.rect(-78, -78, 78, -64, k["cap_sh"], r=6)
+    for i in range(-3, 4):
+        c.circle(i * 20, -104, 3, k["cap_sh"])
+
+
+def dahshan_body(c, pose="stand", t=0.0):
+    k = D
+    c.rect(-50, 560, -6, 586, (90, 60, 40), r=10)                     # sandals
+    c.rect(6, 560, 50, 586, (90, 60, 40), r=10)
+    c.poly([(-92, 170), (92, 170), (120, 568), (-120, 568)], k["gal"])  # galabeya
+    c.rect(-100, 156, 100, 240, k["gal"], r=40)
+    c.poly([(-10, 150), (10, 150), (4, 260), (-4, 260)], k["gal_sh"])   # placket
+    c.ellipse(-36, 134, 36, 166, k["sh"])
+    for s in (-1, 1):
+        c.poly([(s * 96, 172), (s * 132, 200), (s * 140, 380), (s * 100, 380)], k["gal"])
+        c.circle(s * 122, 392, 20, k["skin"])
+    # cane (wood) in the right hand
+    c.rect(124, 300, 136, 586, (150, 100, 60), r=6)
+    c.arc(100, 280, 140, 320, 180, 360, (150, 100, 60), 12)
+    dahshan_head(c)
+
+
+# ============================================================================
+# 3) NAWARA (10-year-old girl at the traffic light)
+# ============================================================================
+N = dict(skin=(196, 136, 96), sh=(168, 110, 74), hi=(214, 160, 120),
+         hair=(40, 26, 22), hair_hi=(70, 50, 44), ribbon=(255, 170, 0),
+         dress=(60, 96, 150), dress_sh=(44, 72, 118), shirt=(244, 240, 230))
+
+
+def nawara_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    k = N
+    c.rect(-26, 70, 26, 140, k["sh"])
+    # two puffy braids with ribbons
+    for s in (-1, 1):
+        c.ellipse(s * 92 - 30, -30, s * 92 + 30, 60, k["hair"])
+        c.ellipse(s * 96 - 20, 50, s * 96 + 20, 110, k["hair"])
+        c.poly([(s * 76, -10), (s * 112, -26), (s * 108, 14)], k["ribbon"])
+        c.poly([(s * 76, -10), (s * 112, 10), (s * 96, 22)], k["ribbon"])
+        c.circle(s * 78, -8, 9, k["ribbon"])
+    c.ellipse(-90, -130, 90, 20, k["hair"])
+    for s in (-1, 1):
+        c.ellipse(s * 72 - 13, -4, s * 72 + 13, 34, k["sh"])
+    c.ellipse(-74, -100, 74, 104, k["skin"])                          # round face
+    c.poly([(-80, -60), (-60, -112), (0, -126), (60, -112), (80, -60), (50, -70), (20, -56),
+            (0, -70), (-24, -54), (-52, -68)], k["hair"])               # bangs
+    c.arc(-40, -118, 30, -70, 200, 300, k["hair_hi"], 4)
+    for s in (-1, 1):                                                  # cheeks + freckles
+        c.ellipse(s * 48 - 14, 12, s * 48 + 14, 30, (230, 120, 100, 70))
+        for j in range(3):
+            c.circle(s * (40 + j * 7), 8 + (j % 2) * 5, 1.8, k["sh"])
+    brows(c, expr, k["hair"], y=-46, thick=7, span=(14, 52))
+    eyes(c, expr, blink, look, size=1.25, dx=32, y=-10, iris=(60, 34, 20))
+    c.ellipse(-8, 24, 8, 36, k["sh"])
+    mouth_shape(c, expr, mouth, y=56, lip=(200, 110, 100), line=(130, 60, 56), w=13)
+
+
+def nawara_body(c, pose="stand", t=0.0):
+    k = N
+    for s in (-1, 1):
+        c.rect(s * 22 - 14, 300, s * 22 + 14, 430, k["skin"], r=12)
+        c.rect(s * 22 - 20, 420, s * 22 + 24, 446, (40, 36, 44), r=10)
+    c.poly([(-62, 150), (62, 150), (88, 320), (-88, 320)], k["dress"])   # school pinafore
+    c.rect(-50, 136, 50, 180, k["shirt"], r=16)
+    c.rect(-46, 160, 46, 200, k["dress"])
+    c.rect(-88, 306, 88, 320, k["dress_sh"], r=6)
+    for s in (-1, 1):
+        c.rect(s * 72 - 16, 150, s * 72 + 16, 270, k["shirt"], r=16)
+        c.circle(s * 72, 278, 16, k["skin"])
+    # backpack straps + tissue box in hand
+    c.rect(-48, 140, -36, 230, (150, 70, 50), r=4)
+    c.rect(36, 140, 48, 230, (150, 70, 50), r=4)
+    c.rect(-112, 262, -40, 304, (240, 236, 228), r=6)
+    c.rect(-100, 256, -54, 266, (250, 250, 255), r=4)
+    c.line([(-104, 284), (-48, 284)], (120, 170, 220), 4)
+    nawara_head(c)
+
+
+# ============================================================================
+# 4) BARAI (the landlord)
+# ============================================================================
+B = dict(skin=(200, 142, 104), sh=(170, 112, 78), hi=(222, 170, 132),
+         hair=(60, 56, 60), stache=(20, 16, 18), suit=(110, 62, 150), suit_sh=(80, 42, 112),
+         suit_hi=(150, 100, 190), shirt=(250, 236, 200), tie=(255, 196, 40))
+
+
+def barai_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    k = B
+    c.rect(-44, 70, 44, 150, k["sh"])
+    for s in (-1, 1):
+        c.ellipse(s * 86 - 17, -10, s * 86 + 17, 44, k["sh"])
+        c.ellipse(s * 86 - 9, -2, s * 86 + 9, 36, k["skin"])
+    for s in (-1, 1):                                                  # grey sides
+        c.ellipse(s * 80 - 18, -62, s * 80 + 18, 6, (120, 116, 120))
+    c.ellipse(-86, -110, 86, 112, k["skin"])                          # round wide face
+    c.ellipse(-60, 70, 60, 132, k["skin"])                            # double chin
+    c.arc(-46, 88, 46, 128, 20, 160, k["sh"], 4)
+    for i in range(3):                                                 # comb-over strands
+        c.arc(-66, -110 + i * 9, 58, -30 + i * 9, 205, 330, k["hair"], 4)
+    c.ellipse(-34, -100, 2, -80, (255, 255, 255, 70))                 # shiny bald head
+    brows(c, expr, k["stache"], y=-46, thick=11, span=(14, 62))
+    eyes(c, expr, blink, look, size=0.85, dx=36, iris=(50, 30, 20))
+    for s in (-1, 1):
+        c.arc(s * 36 - 16, -2, s * 36 + 16, 14, 20, 160, k["sh"], 3)   # eye bags
+    nose(c, k["sh"], k["hi"], 1.2)
+    mouth_shape(c, expr, mouth, y=74, lip=(170, 100, 90), line=(110, 50, 46), w=20, gold_tooth=True)
+    # thick dyed moustache, turned up at the ends
+    c.poly([(-46, 64), (-30, 52), (-8, 54), (0, 58), (8, 54), (30, 52), (46, 64), (52, 56),
+            (40, 70), (0, 66), (-40, 70), (-52, 56)], k["stache"])
+
+
+def barai_body(c, pose="stand", t=0.0):
+    k = B
+    for s in (-1, 1):
+        c.rect(s * 34 - 28, 360, s * 34 + 28, 560, k["suit"], r=14)
+        c.rect(s * 34 - 34, 548, s * 34 + 36, 580, (30, 24, 28), r=12)
+        c.rect(s * 34 - 30, 552, s * 34 - 4, 560, (255, 255, 255, 120), r=4)
+    c.ellipse(-130, 150, 130, 420, k["suit"])                          # big belly, suit too large
+    c.poly([(-40, 150), (40, 150), (16, 300), (-16, 300)], k["shirt"])
+    c.poly([(-8, 160), (8, 160), (14, 290), (0, 306), (-14, 290)], k["tie"])
+    c.poly([(-40, 150), (-6, 300), (-60, 220)], k["suit_hi"])           # shiny lapels
+    c.poly([(40, 150), (6, 300), (60, 220)], k["suit_hi"])
+    c.arc(-120, 170, 60, 400, 200, 260, (255, 255, 255, 60), 6)
+    for s in (-1, 1):
+        c.poly([(s * 110, 190), (s * 150, 230), (s * 160, 420), (s * 116, 420)], k["suit"])
+        c.circle(s * 138, 432, 22, k["skin"])
+    # gold prayer beads hanging from the left hand
+    for i in range(9):
+        c.circle(-138 + math.sin(i * 0.7) * 10, 456 + i * 10, 5, B["tie"])
+    barai_head(c)
+
+
+# ============================================================================
+# 5) KAHRAMAN (the cat), clearer: rim light, slit pupils, whiskers
+# ============================================================================
+def kahraman(c, blink=0.0, rim=(92, 80, 150)):
+    """(0,0) = bottom centre. Rim colour keeps her visible on dark scenes."""
+    cat, eye, pupil = (14, 12, 22), (255, 176, 20), (20, 10, 8)
+
+    def silhouette(col, g):
+        c.ellipse(-56 - g, -110 - g, 56 + g, 0 + g, col)
+        c.ellipse(-42 - g, -170 - g, 42 + g, -88 + g, col)
+        c.poly([(-40 - g, -140), (-36 - g, -196 - g), (-6, -160)], col)
+        c.poly([(40 + g, -140), (36 + g, -196 - g), (6, -160)], col)
+        c.arc(14 - g, -80 - g, 108 + g, 0 + g, 300, 90, col, 15 + 2 * g)
+        c.ellipse(-46 - g, -16 - g, -12 + g, 4 + g, col)
+        c.ellipse(12 - g, -16 - g, 46 + g, 4 + g, col)
+    silhouette(rim, 4)
+    silhouette(cat, 0)
+    c.poly([(-32, -146), (-30, -182), (-14, -158)], (90, 50, 70))
+    c.poly([(32, -146), (30, -182), (14, -158)], (90, 50, 70))
+    h = 10 * (1 - blink)
     for s in (-1, 1):
         if h > 1.5:
-            c.ellipse(s * 15 - 7, -116 - h, s * 15 + 7, -116 + h, eye)
+            c.ellipse(s * 17 - 10, -132 - h, s * 17 + 10, -132 + h, eye)
+            c.ellipse(s * 17 - 2.5, -132 - h * 0.85, s * 17 + 2.5, -132 + h * 0.85, pupil)
+            c.circle(s * 17 + 4, -137, 2.2, (255, 255, 255))
         else:
-            c.line([(s * 15 - 7, -116), (s * 15 + 7, -116)], eye, 2)
-    c.arc(10, -70, 90, -4, 300, 90, cat, 13)
+            c.line([(s * 17 - 9, -132), (s * 17 + 9, -132)], eye, 3)
+    c.poly([(-6, -118), (6, -118), (0, -110)], (220, 130, 150))
+    for s in (-1, 1):
+        for j in (-1, 0, 1):
+            c.line([(s * 14, -112 + j * 4), (s * 52, -118 + j * 9)], (200, 196, 220, 170), 2)
+
+
+# registry used by the sheets and the animation engine
+CAST = {
+    "youssef": dict(name="يوسف", head=youssef_head, body=youssef_body, scale=1.0),
+    "dahshan": dict(name="عم دهشان", head=dahshan_head, body=dahshan_body, scale=1.0),
+    "nawara": dict(name="نوّارة", head=nawara_head, body=nawara_body, scale=0.8),
+    "barai": dict(name="برعي", head=barai_head, body=barai_body, scale=1.0),
+}

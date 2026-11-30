@@ -1,4 +1,4 @@
-"""Builds the character sheet for Youssef and the brand identity board.
+"""Builds the brand identity board (character sheets live in make_cast.py).
 Run: python3 page5/tools/make_sheets.py
 """
 from style import Canvas, NIGHT, DAY, ROOT
@@ -90,5 +90,4 @@ def identity_board():
 
 
 if __name__ == "__main__":
-    print(youssef_sheet())
     print(identity_board())

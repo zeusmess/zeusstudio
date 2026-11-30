@@ -114,6 +114,7 @@ class Canvas:
                                               fill=fill, width=ww), fill)
 
     def text(self, x, y, s, fnt_name="Lalezar", size=64, fill=(255, 255, 255), shadow=None, anchor="mm"):
+        s = s.replace("«", "").replace("»", "")  # guillemets break RTL shaping in PIL
         f = font(fnt_name, int(size * S))
         px, py = x * S, y * S
         if shadow:
@@ -126,7 +127,7 @@ class Canvas:
         """The logo's arch: a rectangle capped by a half circle."""
         top = base - 2.2 * half_w if top is None else top
         c = top + half_w
-        self.d.ellipse([(cx - half_w) * S, (c - half_w) * S, (cx + half_w) * S, (c + half_w) * S], fill=fill)
+        self.d.pieslice([(cx - half_w) * S, (c - half_w) * S, (cx + half_w) * S, (c + half_w) * S], 180, 360, fill=fill)
         self.d.rectangle([(cx - half_w) * S, c * S, (cx + half_w) * S, base * S], fill=fill)
 
     def save(self, path):
