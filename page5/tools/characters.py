@@ -471,6 +471,68 @@ def hassan_body(c, pose="stand", t=0.0):
         hassan_head(c)
 
 
+# ============================================================================
+# MAMOUN (Barai's son, back from 7 years in the Gulf)
+# ============================================================================
+M = dict(skin=(198, 142, 106), sh=(170, 114, 82), hi=(220, 168, 132), hair=(28, 22, 24), hair_hi=(56, 46, 50),
+         beard=(34, 26, 28), jacket=(104, 112, 64), jacket_sh=(80, 88, 48), tee=(238, 236, 228), jeans=(52, 62, 86))
+
+
+def mamoun_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    k = M
+    c.rect(-34, 70, 34, 150, k["sh"])
+    for s in (-1, 1):
+        c.ellipse(s * 72 - 15, -8, s * 72 + 15, 40, k["sh"])
+        c.ellipse(s * 72 - 8, 0, s * 72 + 8, 32, k["skin"])
+    c.ellipse(-72, -106, 72, 116, k["skin"])
+    # short neat hair, faded on the sides (Gulf barber style)
+    c.ellipse(-76, -132, 76, -46, k["hair"])
+    c.poly([(-76, -80), (-70, -40), (-60, -64), (60, -64), (70, -40), (76, -80)], k["hair"])
+    for s in (-1, 1):
+        c.poly([(s * 74, -60), (s * 64, -60), (s * 66, -10), (s * 74, -4)], (90, 72, 66))
+    c.arc(-50, -128, 40, -70, 200, 320, k["hair_hi"], 5)
+    # full short beard (darker, tidy)
+    outer = _oval_pts(72, 112, 4, 6, 174)
+    inner = _oval_pts(50, 86, 4, 174, 6)
+    c.poly(outer + inner, k["beard"] + (200,))
+    c.poly(_oval_pts(30, 30, 90, 0, 180) + [(-30, 90)], k["beard"] + (210,))
+    c.poly([(-26, 54), (-8, 46), (0, 49), (8, 46), (26, 54), (22, 60), (0, 54), (-22, 60)], k["beard"])
+    brows(c, expr, (24, 18, 20), y=-44, thick=11, span=(13, 60))          # thick brows like his father
+    eyes(c, expr, blink, look, size=0.95)
+    for s in (-1, 1):                                                       # tired eyes (long trip)
+        c.arc(s * 34 - 16, -2, s * 34 + 16, 12, 20, 160, k["sh"], 3)
+    nose(c, k["sh"], k["hi"], 1.15)                                         # Barai's nose
+    mouth_shape(c, expr, mouth, y=64, lip=(184, 112, 98), line=(110, 54, 50))
+
+
+def mamoun_body(c, pose="stand", t=0.0):
+    k = M
+    sway = math.sin(t * 2 * math.pi) * (12 if pose == "walk" else 0)
+    for s in (-1, 1):
+        c.rect(s * 30 - 22 + sway * s, 330, s * 30 + 22 + sway * s, 560, k["jeans"], r=14)
+        c.rect(s * 30 - 30 + sway * s * 1.2, 548, s * 30 + 34 + sway * s * 1.2, 580, (60, 50, 44), r=12)
+    c.poly([(-104, 176), (-66, 146), (66, 146), (104, 176), (96, 370), (-96, 370)], k["jacket"])   # travel jacket
+    c.poly([(-36, 150), (36, 150), (24, 360), (-24, 360)], k["tee"])
+    c.poly([(-40, 148), (-14, 230), (-58, 200)], k["jacket_sh"]); c.poly([(40, 148), (14, 230), (58, 200)], k["jacket_sh"])
+    c.ellipse(-36, 132, 36, 166, k["sh"])
+    c.rect(-70, 150, -56, 300, (50, 44, 40), r=5)                           # backpack strap
+    c.rect(40, 300, 84, 330, k["jacket_sh"], r=6)                           # boarding pass in the pocket
+    c.rect(48, 280, 78, 304, (250, 250, 245), r=3)
+    for s in (-1, 1):
+        c.rect(s * 110 - 24, 172, s * 110 + 24, 360, k["jacket"], r=22)
+        c.circle(s * 110, 372, 20, k["skin"])
+    mamoun_head(c)
+
+
+def suitcase(c, phase=0.0):
+    c.rect(-70, -260, 70, 0, (60, 70, 96), r=16)
+    for x in (-36, 0, 36):
+        c.line([(x, -250), (x, -10)], (48, 56, 80), 4)
+    c.rect(-10, -330, 10, -260, (120, 120, 130), r=4); c.rect(-34, -340, 34, -322, (120, 120, 130), r=6)
+    c.rect(-60, -200, 60, -170, (255, 196, 40), r=4)                         # airline tag
+    c.circle(-50, 6, 10, (30, 28, 36)); c.circle(50, 6, 10, (30, 28, 36))
+
+
 # registry used by the sheets and the animation engine
 CAST = {
     "youssef": dict(name="يوسف", head=youssef_head, body=youssef_body, scale=1.0),
@@ -478,4 +540,5 @@ CAST = {
     "nawara": dict(name="نوّارة", head=nawara_head, body=nawara_body, scale=0.8),
     "barai": dict(name="برعي", head=barai_head, body=barai_body, scale=1.0),
     "wanas": dict(name="وَنَس", head=wanas_head, body=wanas_body, scale=0.95),
+    "mamoun": dict(name="مأمون", head=mamoun_head, body=mamoun_body, scale=1.0),
 }
