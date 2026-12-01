@@ -926,12 +926,26 @@ def cover():
     grad = Image.new("L", (1, H)); grad.putdata([int(220 * max(0, (y - 1150) / 770)) for y in range(H)])
     dark = Image.new("RGBA", (W, H), (10, 8, 24, 255)); dark.putalpha(grad.resize((W, H)))
     fr.alpha_composite(dark)
-    paste(fr, text_layer("الكوباية التالتة", 140, h=280), W / 2, 1360)
-    paste(fr, text_layer("حكاية رقم ٠١ • حارة ٨ بِت", 46, "Cairo", CREAM, False), W / 2, 1500)
+    paste(fr, text_layer("الكوباية التالتة", 140, h=280), W / 2, 1330)
+    # brand lockup under the title: [logo]  حكاية رقم ٠١  (inside the 3:4 profile-grid crop)
     lg = LOGO_IMG.copy()
-    m = Image.new("L", lg.size, 0); ImageDraw.Draw(m).ellipse([52, 52, lg.width - 52, lg.height - 52], fill=255)
+    m = Image.new("L", lg.size, 0); ImageDraw.Draw(m).ellipse([50, 50, lg.width - 50, lg.height - 50], fill=255)
     lg.putalpha(m)
-    paste(fr, lg, 930, 420, scale=0.17)
+    size = 190
+    lg = lg.resize((size, size), Image.LANCZOS)
+    glow = Image.new("RGBA", (size + 80, size + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([20, 20, size + 60, size + 60], fill=(255, 214, 102, 90))
+    glow = glow.filter(ImageFilter.GaussianBlur(16))
+    sub = text_layer("حكاية رقم ٠١", 58, "Cairo", CREAM, False, w=420, h=120)
+    tw = 360
+    gap = 30
+    total = size + gap + tw
+    x_logo = W / 2 + total / 2 - size / 2          # logo on the right: read first (RTL)
+    x_text = W / 2 - total / 2 + tw / 2
+    y = 1525
+    paste(fr, glow, x_logo, y)
+    paste(fr, lg, x_logo, y)
+    paste(fr, sub, x_text, y)
     out = OUT / "ep01_cover.png"
     fr.convert("RGB").save(out)
     return out
