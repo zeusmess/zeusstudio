@@ -1,5 +1,12 @@
 {
   "skills": {
+    "genjutsu": {
+      "computedHash": "772094b2faf19e9c00b906315e6920fa340774721503a9ac2d0deeeec366622d",
+      "source": "genjutsu.athevon.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://genjutsu.athevon.dev",
+      "wellKnownDigest": "sha256:b6c432679f641b1bd41e98f4038861d80e49e14e2121a6e8eb0b15019e1f024b"
+    },
     "gsap-core": {
       "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
       "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
