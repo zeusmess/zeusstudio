@@ -186,6 +186,29 @@ def youssef_body(c, pose="stand", t=0.0):
     youssef_head(c)
 
 
+def youssef_shirt_body(c, pose="stand", t=0.0):
+    """Ep 04: his only white interview shirt (ironed by Shehata), dark trousers."""
+    shirt, shirt_sh, pants, shoe = (246, 246, 242), (214, 216, 220), (40, 42, 56), (40, 30, 28)
+    sway = math.sin(t * 2 * math.pi) * (10 if pose == "walk" else 0)
+    for s in (-1, 1):
+        c.rect(s * 30 - 22 + sway * s, 330, s * 30 + 22 + sway * s, 560, pants, r=14)
+        c.rect(s * 30 - 30 + sway * s * 1.2, 548, s * 30 + 34 + sway * s * 1.2, 580, shoe, r=12)
+    c.poly([(-100, 175), (-64, 148), (64, 148), (100, 175), (82, 350), (-82, 350)], shirt)
+    c.rect(-104, 160, 104, 230, shirt, r=40)
+    c.ellipse(-38, 132, 38, 168, Y["sh"])
+    c.poly([(-40, 140), (0, 178), (-30, 196), (-52, 156)], shirt_sh)          # collar
+    c.poly([(40, 140), (0, 178), (30, 196), (52, 156)], shirt_sh)
+    c.line([(0, 180), (0, 340)], shirt_sh, 3)
+    for i in range(4):
+        c.circle(0, 200 + i * 38, 4, (180, 180, 190))
+    c.rect(-84, 332, 84, 350, (30, 30, 40), r=8)                              # belt
+    for s in (-1, 1):
+        c.rect(s * 108 - 24, 170, s * 108 + 24, 340, shirt, r=22)
+        c.rect(s * 108 - 22, 330, s * 108 + 22, 352, shirt_sh, r=6)            # cuffs
+        c.circle(s * 108, 370, 20, Y["skin"])
+    youssef_head(c)
+
+
 # ============================================================================
 # 2) AM DAHSHAN (café owner, blind, sixties)
 # ============================================================================
@@ -533,6 +556,56 @@ def suitcase(c, phase=0.0):
     c.circle(-50, 6, 10, (30, 28, 36)); c.circle(50, 6, 10, (30, 28, 36))
 
 
+# ============================================================================
+# 8) SHEHATA (the ironer of «مكوجي الكرامة», ep 04)
+# ============================================================================
+SH = dict(skin=(170, 112, 80), sh=(140, 88, 60), hi=(192, 136, 100), hair=(226, 222, 214),
+          vest=(236, 232, 220), vest_sh=(206, 200, 186), pants=(70, 74, 92), towel=(90, 150, 170))
+
+
+def shehata_head(c, expr="neutral", blink=0.0, mouth=0.0, look=0.0):
+    k = SH
+    c.rect(-30, 70, 30, 150, k["sh"])
+    for s in (-1, 1):
+        c.ellipse(s * 70 - 16, -10, s * 70 + 16, 42, k["sh"])
+        c.ellipse(s * 70 - 8, -2, s * 70 + 8, 34, k["skin"])
+    c.ellipse(-68, -112, 68, 116, k["skin"])                 # long thin face, bald crown
+    c.arc(-40, -110, 30, -60, 200, 300, k["hi"], 6)          # shine on the bald head
+    for s in (-1, 1):                                        # white hair on the sides only
+        _curls(c, s * 64, -30, 14, 34, 10, 6, 11, 31 + s, k["hair"])
+    for i in range(2):                                       # forehead lines
+        c.arc(-36, -84 + i * 12, 36, -48 + i * 12, 210, 330, k["sh"], 3)
+    for s in (-1, 1):                                        # deep smile lines
+        c.line([(s * 26, 34), (s * 40, 62), (s * 34, 88)], k["sh"], 3)
+    nose(c, k["sh"], k["hi"], 1.2)
+    mouth_shape(c, expr, mouth, y=68, lip=(150, 92, 78), line=(100, 56, 46))
+    c.poly([(-38, 56), (-14, 44), (0, 50), (14, 44), (38, 56), (34, 64), (0, 56), (-34, 64)], k["hair"])
+    brows(c, expr, k["hair"], y=-46, thick=9)
+    eyes(c, expr, blink, look, size=0.85, iris=(60, 40, 30))
+    for s in (-1, 1):                                        # half-moon reading glasses
+        c.arc(s * 32 - 22, -4, s * 32 + 22, 26, 0, 180, (170, 136, 60), 4)
+        c.line([(s * 10, 11), (s * 54, 11)], (170, 136, 60), 3)
+    c.arc(-10, 2, 10, 18, 200, 340, (170, 136, 60), 3)
+
+
+def shehata_body(c, pose="stand", t=0.0):
+    k = SH
+    sway = math.sin(t * 2 * math.pi) * (10 if pose == "walk" else 0)
+    for s in (-1, 1):
+        c.rect(s * 28 - 20 + sway * s, 330, s * 28 + 20 + sway * s, 560, k["pants"], r=12)
+        c.rect(s * 28 - 26 + sway * s, 552, s * 28 + 30 + sway * s, 578, (70, 50, 40), r=10)
+    for s in (-1, 1):
+        c.rect(s * 104 - 18, 180, s * 104 + 18, 350, k["skin"], r=18)     # thin bare arms
+        c.circle(s * 104, 362, 19, k["skin"])
+    c.poly([(-84, 176), (84, 176), (90, 370), (-90, 370)], k["vest"])      # sleeveless undershirt
+    for s in (-1, 1):
+        c.rect(s * 62 - 12, 146, s * 62 + 12, 190, k["vest"], r=4)
+    c.ellipse(-34, 132, 34, 172, k["sh"])
+    c.poly([(-90, 172), (-44, 160), (-36, 270), (-80, 290)], k["towel"])  # towel on the shoulder
+    c.rect(-88, 340, 88, 360, (50, 50, 60), r=6)
+    shehata_head(c)
+
+
 # registry used by the sheets and the animation engine
 CAST = {
     "youssef": dict(name="يوسف", head=youssef_head, body=youssef_body, scale=1.0),
@@ -541,4 +614,5 @@ CAST = {
     "barai": dict(name="برعي", head=barai_head, body=barai_body, scale=1.0),
     "wanas": dict(name="وَنَس", head=wanas_head, body=wanas_body, scale=0.95),
     "mamoun": dict(name="مأمون", head=mamoun_head, body=mamoun_body, scale=1.0),
+    "shehata": dict(name="عم شحاتة", head=shehata_head, body=shehata_body, scale=0.95),
 }
