@@ -22,17 +22,21 @@ const fps = +opt('fps', 60);
 const nm = p => path.join(ROOT, 'node_modules', p);
 const readJSON = p => JSON.parse(fs.readFileSync(nm(p), 'utf8'));
 
-// ---- geography: antipode and nearest land (computed, not hand-typed) ----
-const anti = { lat: -ep.city.lat, lon: ep.city.lon > 0 ? ep.city.lon - 180 : ep.city.lon + 180 };
-const land10 = readJSON('world-atlas/land-10m.json');
-let best = Infinity;
-for (const f of topo.feature(land10, land10.objects.land).features) {
-  const g = f.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-  for (const p of polys) for (const ring of p) for (const v of ring) { const d = geoDistance([anti.lon, anti.lat], v); if (d < best) best = d; }
+const type = ep.type || 'antipode';
+const CFG = { ...ep };
+if (type === 'antipode') {
+  // ---- geography: antipode and nearest land (computed, not hand-typed) ----
+  const anti = { lat: -ep.city.lat, lon: ep.city.lon > 0 ? ep.city.lon - 180 : ep.city.lon + 180 };
+  const land10 = readJSON('world-atlas/land-10m.json');
+  let best = Infinity;
+  for (const f of topo.feature(land10, land10.objects.land).features) {
+    const g = f.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    for (const p of polys) for (const ring of p) for (const v of ring) { const d = geoDistance([anti.lon, anti.lat], v); if (d < best) best = d; }
+  }
+  anti.nearestKm = Math.round(best * 6371);
+  console.log(`antipode ${anti.lat.toFixed(4)}, ${anti.lon.toFixed(4)} — nearest land ≈ ${anti.nearestKm} km`);
+  CFG.anti = anti;
 }
-anti.nearestKm = Math.round(best * 6371);
-console.log(`antipode ${anti.lat.toFixed(4)}, ${anti.lon.toFixed(4)} — nearest land ≈ ${anti.nearestKm} km`);
-const CFG = { ...ep, anti };
 
 // ---- page ----
 const font = (f) => fs.readFileSync(nm(`@fontsource/cairo/files/${f}`)).toString('base64');
@@ -55,8 +59,16 @@ await page.addScriptTag({ path: nm('topojson-client/dist/topojson-client.min.js'
 await page.evaluate(([cfg, countries, land]) => { window.__CFG = cfg; window.__DATA = { countries, land }; },
   [CFG, readJSON('world-atlas/countries-50m.json'), readJSON('world-atlas/land-50m.json')]);
 await page.evaluate(async () => { for (const w of [700, 800, 900]) await document.fonts.load(`${w} 40px Cairo`, 'أبجد 123'); await document.fonts.load('40px "Noto Color Emoji"', '🌍'); await document.fonts.ready; });
-await page.addScriptTag({ path: path.join(ROOT, 'scene.js') });
-const TL = await page.evaluate(() => window.__TL);
+let TL;
+if (type === 'antipode') {
+  await page.addScriptTag({ path: path.join(ROOT, 'scene.js') });
+  TL = await page.evaluate(() => window.__TL);
+} else {
+  await page.addScriptTag({ path: path.join(ROOT, 'common.js') });
+  await page.addScriptTag({ path: path.join(ROOT, 'scenes', `${type}.js`) });
+  TL = await page.evaluate(() => { window.render = window.SCENE.render; return { end: window.SCENE.duration }; });
+}
+const sceneCues = type === 'antipode' ? null : await page.evaluate(() => ({ cues: window.SCENE.cues, drops: window.SCENE.drops || [] }));
 const canvas = await page.$('canvas');
 const outDir = path.join(ROOT, 'out');
 fs.mkdirSync(outDir, { recursive: true });
@@ -94,10 +106,10 @@ console.log(`\nvideo done in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 
 // ---- audio ----
 const cuesFile = path.join(outDir, `${ep.slug}_cues.json`);
-fs.writeFileSync(cuesFile, JSON.stringify({ duration: to - from, offset: from, tl: TL }));
+fs.writeFileSync(cuesFile, JSON.stringify({ duration: to - from, offset: from, tl: TL, ...(sceneCues || {}) }));
 for (const [suffix, music] of [['', '1'], ['_no_music', '0']]) {
   const wav = path.join(outDir, `${ep.slug}${suffix}.wav`);
-  const a = spawnSync('python3', [path.join(ROOT, 'audio.py'), cuesFile, wav, music], { stdio: 'inherit' });
+  const a = spawnSync('python3', [path.join(ROOT, type === 'antipode' ? 'audio.py' : 'sfx.py'), cuesFile, wav, music], { stdio: 'inherit' });
   if (a.status !== 0) throw new Error('audio failed');
   const out = path.join(outDir, `${ep.slug}${suffix}.mp4`);
   spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' });

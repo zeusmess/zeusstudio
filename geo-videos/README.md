@@ -1,9 +1,22 @@
-# Geo videos — "احفر من بلدك" series
+# Geo videos — vertical geography series
 
-Generates vertical (1080×1920, 60fps) videos: *if you dug a hole from your city straight through the Earth, where would you come out?*
-Everything is drawn in code (Canvas + d3-geo) and the sound is synthesized (no samples, no music licences).
+Generates vertical (1080×1920, 60fps) videos for TikTok / Reels. Everything is drawn in code
+(Canvas + d3-geo, Natural Earth map data) and the sound is synthesized (no samples, no music licences).
 
-## Make an episode
+| Series | `type` | Episode file | Idea |
+|---|---|---|---|
+| احفر من بلدك | `antipode` | `episodes/cairo.json` | Dig straight through the Earth: where do you come out? |
+| الحجم الحقيقي | `truesize` | `episodes/truesize-1.json` | Drag countries on the Mercator map to show their real size |
+| خمّن الدولة | `guess` | `episodes/guess-1.json` | 5 silhouettes, countdown, reveal on a globe |
+| لو مشيت على خط مستقيم | `line` | `episodes/line-1.json` | Walk along a line around the world and count countries |
+| حقيقة في 30 ثانية | `nile` | `episodes/nile-1.json` | One animated map fact (episode 1: the Nile flows "up") |
+| توب 10 | `top10` | `episodes/top10-1.json` | Ranking countdown, shapes drawn at the same scale |
+
+New episode of a series = copy its episode file, change the content, render. `common.js` is the shared
+engine (globe, maps, text, effects); each `scenes/<type>.js` is one series; `sfx.py` makes the sound from the
+cue list each scene exports. The `antipode` series predates the shared engine and uses `scene.js` + `audio.py`.
+
+## Make an episode (antipode series)
 
 ```bash
 cd geo-videos
