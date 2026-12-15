@@ -4,7 +4,10 @@
 (() => {
   const { W, H, TAU, CFG, ctx, byId, clamp, lerp, seg, E, expLerp, txt, env, chip, marker, panel, background, post, flash, globe, ripples, pin, badge, bubbles, frameReset, hash } = G;
   const F = CFG.facts;
-  const START = 3.2, FD = 5.8, TC = START + F.length * FD, D = TC + 3.6;
+  const START = CFG.start ?? 3.2, FDS = CFG.fds ?? F.map(() => CFG.fd ?? 5.8);
+  const TS = FDS.map((_, i) => START + FDS.slice(0, i).reduce((a, b) => a + b, 0));
+  const TC = START + FDS.reduce((a, b) => a + b, 0), D = TC + (CFG.tail ?? 3.6);
+  const idx = t => { let i = 0; while (i < F.length - 1 && t >= TS[i + 1]) i++; return i; };
   const CY = 1000, HOOK_R = 470;
   const hookC = t => [15 + t * 9, 22];
   const feats = F.map(f => (f.hl || []).map(h => ({ ...h, f: byId(h.id) })));
@@ -13,7 +16,7 @@
   const cue = (t, k, o = {}) => cues.push({ t, k, ...o });
   cue(0, 'boom', { g: .5 }); cue(.2, 'whoosh', { d: .35, f0: 1200, f1: 5000, g: .25 }); cue(.7, 'hit', { g: .7 }); cue(1.5, 'pop', { f: 700 });
   F.forEach((f, i) => {
-    const T0 = START + i * FD;
+    const T0 = TS[i];
     cue(T0, 'whoosh', { d: 1.25, f0: 300, f1: 3200, g: .4 }); cue(T0 + .15, 'pop', { f: 520 + i * 40 });
     cue(T0 + 1.3, 'hit', { g: .5 }); cue(T0 + 1.4, 'ding', { f: 1046.5 + i * 60 });
     cue(T0 + 2.0, 'pop', { f: 640 }); (f.lines || []).forEach((_, k) => cue(T0 + 2.4 + k * .45, 'pop', { f: 760 + k * 80, g: .25 }));
@@ -29,7 +32,7 @@
       const last = F[F.length - 1], p = E.inOut(seg(t, TC, TC + 1.6));
       return { center: d3.geoInterpolate(last.c, [30, 22])(p), r: expLerp(last.r * 1.04, HOOK_R, p) };
     }
-    const i = Math.min(F.length - 1, Math.floor((t - START) / FD)), u = t - START - i * FD;
+    const i = idx(t), u = t - TS[i], FD = FDS[i];
     const prevC = i === 0 ? hookC(START) : F[i - 1].c, prevR = i === 0 ? HOOK_R : F[i - 1].r * 1.04;
     const p = seg(u, 0, 1.35), q = E.inOut(p);
     const dist = d3.geoDistance(prevC, F[i].c);
@@ -56,8 +59,8 @@
   function render(t) {
     frameReset(); background(t);
     const cm = cam(t), st = { cx: W / 2, cy: CY, r: cm.r, center: cm.center };
-    const i = t < START || t >= TC ? -1 : Math.min(F.length - 1, Math.floor((t - START) / FD));
-    const T0 = i >= 0 ? START + i * FD : 0, f = i >= 0 ? F[i] : null;
+    const i = t < START || t >= TC ? -1 : idx(t);
+    const T0 = i >= 0 ? TS[i] : 0, FD = i >= 0 ? FDS[i] : 1, f = i >= 0 ? F[i] : null;
     const show = i >= 0 ? E.out(seg(t, T0 + 1.0, T0 + 1.5)) * (1 - seg(t, T0 + FD - .35, T0 + FD)) : 0;
     const hl = i >= 0 ? feats[i].map(h => ({ f: h.f, a: (h.a ?? .82) * show, c: h.c, glow: 20 })) : [];
 
