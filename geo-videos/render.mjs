@@ -89,7 +89,15 @@ if (stills) {
 const from = +opt('from', 0), to = +opt('to', TL.end);
 const nFrames = Math.round((to - from) * fps);
 const silent = path.join(outDir, `${ep.slug}_video.mp4`);
-const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+// Page watermark ("brand" in the episode, default "Geo عربي"; "brand": false turns it off).
+const brand = ep.brand === undefined ? 'Geo عربي' : ep.brand;
+const wmArgs = [];
+if (brand) {
+  const wm = path.join(outDir, `${ep.slug}_watermark.png`);
+  spawnSync('node', [path.join(ROOT, 'watermark.mjs'), brand, wm], { stdio: 'inherit' });
+  wmArgs.push('-i', wm, '-filter_complex', '[0:v][1:v]overlay=0:0');
+}
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...wmArgs,
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
 const t0 = Date.now();
 for (let i = 0; i < nFrames; i++) {
