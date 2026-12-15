@@ -1,0 +1,19 @@
+{
+  "slug": "cairo",
+  "episode": 1,
+  "series": "احفر من بلدك",
+  "city": { "name": "القاهرة", "flag": "🇪🇬", "lat": 30.0444, "lon": 31.2357, "countryId": 818, "countryName": "مصر", "season": "الشتا", "seasonEmoji": "🧥", "utcOffset": 2 },
+  "exit": {
+    "headline": "طلعت في نص المحيط الهادي!",
+    "emoji": "🌊",
+    "nearestName": "جزيرة رابا إيتي",
+    "nearestSub": "بولينيزيا الفرنسية • سكانها ~500 بس",
+    "nearestLat": -27.6175,
+    "nearestLon": -144.33,
+    "season": "عز الصيف",
+    "seasonEmoji": "🏖️",
+    "utcOffset": -10,
+    "placeLabel": "رابا إيتي"
+  },
+  "cta": ["طب أسيوط؟ 🤔", "إسكندرية هتطلع فين؟", "جرّب الرياض 🇸🇦", "والمنصورة؟", "دبي بقى 👀", "بغداد؟ 🇮🇶"]
+}
