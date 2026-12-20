@@ -34,7 +34,7 @@ def frame(c, col):
 
 def footer(c, n):
     # Latin handle drawn left-to-right, or the @ jumps to the end
-    c.d.text((W / 2 * S, (H - 62) * S), f"@hara.8bit   {n}/8", font=font("Cairo", 26 * S),
+    c.d.text((W / 2 * S, (H - 62) * S), f"@7ara8bit   {n}/8", font=font("Cairo", 26 * S),
              fill=NIGHT["star"], anchor="mm", direction="ltr")
 
 
