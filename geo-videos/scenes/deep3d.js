@@ -137,7 +137,7 @@
         const p = E.inOut(seg(t, B.above + .3, B.above + 1.4));
         ruler(x, pk[1], s0[1], p, a, '#7ff0ff', 4);
         dot(pk[0], pk[1], a, '#fff'); leader(pk[0], pk[1], x, pk[1], a);
-        chip(`${fmt(CFG.aboveM * p)} م مية`, x - 20, lerp(pk[1], s0[1], .5), { size: 42, alpha: a * seg(t, B.above + .3, B.above + .6), bg: 'rgba(6,20,48,.85)', accent: CYAN });
+        chip(`${fmt(CFG.aboveM * p)} م مية`, x - 10, Math.max(pk[1], s0[1]) + 85, { size: 42, alpha: a * seg(t, B.above + .3, B.above + .6), bg: 'rgba(6,20,48,.85)', accent: CYAN });
         const e = env(t, B.above + .1, B.pressure + .2, .45, .3);
         txt(CFG.aboveTitle, W / 2, 360 + e.dy, { size: 62, alpha: e.a, scale: e.s, stroke: 12 });
         marker(CFG.aboveSub, W / 2, 480, t, B.above + .5, { size: 84, hide: seg(t, B.pressure - .1, B.pressure + .2) });
