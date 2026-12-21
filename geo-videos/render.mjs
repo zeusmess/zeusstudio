@@ -24,6 +24,13 @@ const readJSON = p => JSON.parse(fs.readFileSync(nm(p), 'utf8'));
 
 const type = ep.type || 'antipode';
 const CFG = { ...ep };
+// 3D background: a Blender frame sequence (+ proj.json with screen positions of key 3D points per frame)
+const BG3D = ep.bg3d ? { dir: path.resolve(ROOT, ep.bg3d), fps: 0 } : null;
+if (BG3D) {
+  const proj = JSON.parse(fs.readFileSync(path.join(BG3D.dir, 'proj.json'), 'utf8'));
+  BG3D.fps = proj.fps; CFG.proj = proj;
+  BG3D.last = Math.max(...Object.keys(proj.frames).map(Number));
+}
 if (type === 'antipode') {
   // ---- geography: antipode and nearest land (computed, not hand-typed) ----
   const anti = { lat: -ep.city.lat, lon: ep.city.lon > 0 ? ep.city.lon - 180 : ep.city.lon + 180 };
@@ -70,6 +77,17 @@ if (type === 'antipode') {
 }
 const sceneCues = type === 'antipode' ? null : await page.evaluate(() => ({ cues: window.SCENE.cues, drops: window.SCENE.drops || [] }));
 const canvas = await page.$('canvas');
+let bgShown = -1;
+async function setBg(t) {
+  if (!BG3D) return;
+  const f = Math.min(BG3D.last, Math.max(1, Math.floor(t * BG3D.fps) + 1));
+  if (f === bgShown) return;
+  let file = path.join(BG3D.dir, `${String(f).padStart(5, '0')}.jpg`);
+  for (let g = f; !fs.existsSync(file) && g > 1; g--) file = path.join(BG3D.dir, `${String(g - 1).padStart(5, '0')}.jpg`);
+  const b64 = fs.readFileSync(file).toString('base64');
+  await page.evaluate(async b => { const im = new Image(); im.src = 'data:image/jpeg;base64,' + b; await im.decode(); window.__BG3D = im; }, b64);
+  bgShown = f;
+}
 const outDir = path.join(ROOT, 'out');
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -77,7 +95,7 @@ const stills = opt('stills');
 if (stills) {
   fs.mkdirSync(path.join(outDir, 'stills'), { recursive: true });
   for (const s of stills.split(',').map(Number)) {
-    await page.evaluate(t => window.render(t), s);
+    await setBg(s); await page.evaluate(t => window.render(t), s);
     const f = path.join(outDir, 'stills', `${ep.slug}_${s.toFixed(2)}.png`);
     await canvas.screenshot({ path: f });
     console.log(f);
@@ -102,6 +120,7 @@ const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-fr
 const t0 = Date.now();
 for (let i = 0; i < nFrames; i++) {
   const t = from + i / fps;
+  await setBg(t);
   await page.evaluate(tt => window.render(tt), t);
   const buf = await canvas.screenshot({ type: 'jpeg', quality: 94 });
   if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
