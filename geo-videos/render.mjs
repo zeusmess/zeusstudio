@@ -26,6 +26,18 @@ const type = ep.type || 'antipode';
 const CFG = { ...ep };
 // 3D background: a Blender frame sequence (+ proj.json with screen positions of key 3D points per frame)
 const BG3D = ep.bg3d ? { dir: path.resolve(ROOT, ep.bg3d), fps: 0 } : null;
+// Optional time map (ep.timemap = [[videoT, storyT], ...], piecewise linear): stretches the story (3D background +
+// overlay) so it follows a voiceover. Sound cues are written in story time and mapped back to video time.
+const TM = ep.timemap || null;
+const interp = (pts, x, a, b) => {
+  if (x <= pts[0][a]) return pts[0][b] + (x - pts[0][a]);
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][a]) {
+    const p0 = pts[i - 1], p1 = pts[i]; return p0[b] + (p1[b] - p0[b]) * (x - p0[a]) / (p1[a] - p0[a]);
+  }
+  const l = pts[pts.length - 1]; return l[b] + (x - l[a]);
+};
+const story = t => TM ? interp(TM, t, 0, 1) : t;
+const video = t => TM ? interp(TM, t, 1, 0) : t;
 if (BG3D) {
   const proj = JSON.parse(fs.readFileSync(path.join(BG3D.dir, 'proj.json'), 'utf8'));
   BG3D.fps = proj.fps; CFG.proj = proj;
@@ -74,8 +86,10 @@ if (type === 'antipode') {
   await page.addScriptTag({ path: path.join(ROOT, 'common.js') });
   await page.addScriptTag({ path: path.join(ROOT, 'scenes', `${type}.js`) });
   TL = await page.evaluate(() => { window.render = window.SCENE.render; return { end: window.SCENE.duration }; });
+  if (TM) TL.end = video(TL.end);
 }
 const sceneCues = type === 'antipode' ? null : await page.evaluate(() => ({ cues: window.SCENE.cues, drops: window.SCENE.drops || [] }));
+if (sceneCues && TM) { for (const c of sceneCues.cues) c.t = video(c.t); sceneCues.drops = sceneCues.drops.map(d => d.map(video)); }
 const canvas = await page.$('canvas');
 let bgShown = -1;
 async function setBg(t) {
@@ -95,7 +109,7 @@ const stills = opt('stills');
 if (stills) {
   fs.mkdirSync(path.join(outDir, 'stills'), { recursive: true });
   for (const s of stills.split(',').map(Number)) {
-    await setBg(s); await page.evaluate(t => window.render(t), s);
+    await setBg(story(s)); await page.evaluate(t => window.render(t), story(s));
     const f = path.join(outDir, 'stills', `${ep.slug}_${s.toFixed(2)}.png`);
     await canvas.screenshot({ path: f });
     console.log(f);
@@ -120,8 +134,8 @@ const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-fr
 const t0 = Date.now();
 for (let i = 0; i < nFrames; i++) {
   const t = from + i / fps;
-  await setBg(t);
-  await page.evaluate(tt => window.render(tt), t);
+  await setBg(story(t));
+  await page.evaluate(tt => window.render(tt), story(t));
   const buf = await canvas.screenshot({ type: 'jpeg', quality: 94 });
   if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
   if (i % fps === 0) process.stdout.write(`\rframe ${i}/${nFrames}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);

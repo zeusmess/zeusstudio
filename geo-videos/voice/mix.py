@@ -55,7 +55,7 @@ script = json.load(open(os.path.join(HERE, 'script.json')))
 first = 0
 for e, L in script.items():
     if e == slug: break
-    first += len(L)
+    if "@" not in e: first += len(L)
 lines = script[slug]
 
 dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video],
