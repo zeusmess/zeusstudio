@@ -1,9 +1,9 @@
 /* Shared drawing engine for the geography series. Exposes window.G.
    Needs d3, topojson, window.__CFG and window.__DATA ({countries, land}). */
 (() => {
-  const W = 1080, H = 1920, TAU = Math.PI * 2;
-  const CFG = window.__CFG, DATA = window.__DATA;
   const cv = document.getElementById('c');
+  const W = cv.width, H = cv.height, TAU = Math.PI * 2;
+  const CFG = window.__CFG, DATA = window.__DATA;
   const ctx = cv.getContext('2d');
 
   const countries = topojson.feature(DATA.countries, DATA.countries.objects.countries);

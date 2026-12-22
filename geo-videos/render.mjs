@@ -18,7 +18,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const epFile = args.find(a => a.endsWith('.json')) || 'episodes/cairo.json';
 const ep = JSON.parse(fs.readFileSync(path.resolve(ROOT, epFile), 'utf8'));
-const fps = +opt('fps', 60);
+const fps = +opt('fps', ep.fps || 60);
+const VW = ep.width || 1080, VH = ep.height || 1920;
 const nm = p => path.join(ROOT, 'node_modules', p);
 const readJSON = p => JSON.parse(fs.readFileSync(nm(p), 'utf8'));
 
@@ -67,11 +68,11 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Cairo;font-weight:900;src:url(data:font/woff2;base64,${font('cairo-arabic-900-normal.woff2')}) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41;}
 @font-face{font-family:Cairo;font-weight:900;src:url(data:font/woff2;base64,${font('cairo-latin-900-normal.woff2')}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 html,body{margin:0;background:#000}canvas{display:block}
-</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+</style></head><body><canvas id="c" width="${VW}" height="${VH}"></canvas>
 <div style="font-family:Cairo;position:absolute;opacity:0"><b style="font-weight:700">أ1</b><b style="font-weight:800">أ1</b><b style="font-weight:900">أ1</b></div></body></html>`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
 await page.setContent(html);
 await page.addScriptTag({ path: nm('d3/dist/d3.min.js') });
 await page.addScriptTag({ path: nm('topojson-client/dist/topojson-client.min.js') });
@@ -126,7 +127,7 @@ const brand = ep.brand === undefined ? 'Geo عربي' : ep.brand;
 const wmArgs = [];
 if (brand) {
   const wm = path.join(outDir, `${ep.slug}_watermark.png`);
-  spawnSync('node', [path.join(ROOT, 'watermark.mjs'), brand, wm], { stdio: 'inherit' });
+  spawnSync('node', [path.join(ROOT, 'watermark.mjs'), brand, wm, String(VW), String(VH)], { stdio: 'inherit' });
   wmArgs.push('-i', wm, '-filter_complex', '[0:v][1:v]overlay=0:0');
 }
 const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...wmArgs,
