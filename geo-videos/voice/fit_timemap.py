@@ -11,7 +11,7 @@ TEMPO, GAP = arg('--tempo', 1.08), arg('--gap', .3)
 sys.argv = [sys.argv[0], slug]
 exec(open(os.path.join(HERE, 'mix.py')).read().split('script = json.load')[0].split('slug = sys.argv[1]')[0])
 src = open(os.path.join(HERE, 'mix.py')).read()
-exec(src[src.index('def decode'):src.index('script = json.load')])
+exec(src[src.index('MAX_TEMPO'):src.index('script = json.load')])
 script = json.load(open(os.path.join(HERE, 'script.json')))
 key = f'{slug}@story'
 story = script.get(key) or script[slug]
@@ -22,7 +22,7 @@ for e, L in script.items():
     if '@' not in e: first += len(L)
 epf = os.path.join(ROOT, 'episodes', f'{slug}.json'); ep = json.load(open(epf))
 D = ep['duration']
-lens = [len(tighten(decode(os.path.join(HERE, 'lines', f'{first + j:02d}.mp3')))) / SR / TEMPO for j in range(len(story))]
+lens = [len((lambda a: tighten(a, min_gap=99) if slug in NATURAL else tighten(a))(decode(os.path.join(HERE, 'lines', f'{first + j:02d}.mp3')))) / SR / TEMPO for j in range(len(story))]
 V = [story[0][0]]
 for j in range(1, len(story)):
     V.append(max(V[-1] + (story[j][0] - story[j - 1][0]), V[-1] + lens[j - 1] + GAP))

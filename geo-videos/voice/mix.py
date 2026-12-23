@@ -16,6 +16,8 @@ out = arg('--out', os.path.join(ROOT, 'out', f'{slug}_vo.mp4'))
 # per-line edits: cut a span (seconds in the original take) out of a line
 CUTS = {('top10-1', 0): [(1.85, 4.15)]}   # drop "كلهم بنفس المقياس" so the hook ends before #10 appears
 MAX_TEMPO, MAX_TEMPO_LAST = 1.15, 1.2
+# episodes whose lines keep their natural inner pauses (only the ends are trimmed)
+NATURAL = {'arab-1'}
 
 def decode(path, ch=1):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', str(ch), '-ar', str(SR), '-'],
@@ -67,7 +69,7 @@ for j, (t, text) in enumerate(lines):
     a = decode(os.path.join(HERE, 'lines', f'{first + j:02d}.mp3'))
     for c0, c1 in CUTS.get((slug, j), []):
         a = np.concatenate([a[:int(c0 * SR)], a[int(c1 * SR):]])
-    a = tighten(a)
+    a = tighten(a, min_gap=99) if slug in NATURAL else tighten(a)
     start = max(t, cursor + 0.12)
     last = j == len(lines) - 1
     limit = (dur - 0.25) if last else lines[j + 1][0] - 0.1
@@ -75,7 +77,7 @@ for j, (t, text) in enumerate(lines):
     f = min(max(len(a) / SR / room, 1.0), MAX_TEMPO_LAST if last else MAX_TEMPO)
     a = tempo(a, f)
     i = int(start * SR); a = a[:max(0, N - i)]
-    fade = min(len(a), int(.01 * SR)); a[-fade:] *= np.linspace(1, 0, fade)
+    fade = min(len(a), int(.012 * SR)); a[-fade:] *= np.linspace(1, 0, fade); a[:fade] *= np.linspace(0, 1, fade)
     vo[i:i + len(a)] += a
     cursor = start + len(a) / SR
     log.append(f'{j}: {start:5.2f}-{cursor:5.2f} (planned {t:5.2f}, tempo {f:.2f}) {text}')

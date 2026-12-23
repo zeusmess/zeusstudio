@@ -78,6 +78,24 @@ await page.addScriptTag({ path: nm('d3/dist/d3.min.js') });
 await page.addScriptTag({ path: nm('topojson-client/dist/topojson-client.min.js') });
 await page.evaluate(([cfg, countries, land]) => { window.__CFG = cfg; window.__DATA = { countries, land }; },
   [CFG, readJSON('world-atlas/countries-50m.json'), readJSON('world-atlas/land-50m.json')]);
+// collage episodes: paper-collage fonts (KEY/CAP) + cut-out pieces (collage/pieces/*.png)
+if (ep.collage) {
+  const cdir = path.join(ROOT, 'collage'), b64 = f => fs.readFileSync(f).toString('base64');
+  const fontCss = ['KEY', 'CAP'].map(n => `@font-face{font-family:${n};src:url(data:font/ttf;base64,${b64(path.join(cdir, 'fonts', n + '.ttf'))}) format('truetype');}`).join('');
+  await page.addStyleTag({ content: fontCss });
+  const names = Object.keys(JSON.parse(fs.readFileSync(path.join(cdir, 'pieces', 'pieces.json'), 'utf8')));
+  const pieces = Object.fromEntries(names.map(n => [n, 'data:image/png;base64,' + b64(path.join(cdir, 'pieces', n + '.png'))]));
+  await page.evaluate(async P => {
+    window.__PIECES = {};
+    for (const [n, src] of Object.entries(P)) { const im = new Image(); im.src = src; await im.decode(); window.__PIECES[n] = im; }
+    for (const n of ['KEY', 'CAP']) await document.fonts.load(`60px ${n}`, 'كلمة 123');
+  }, pieces);
+}
+// burned captions: ep.caps = file with [[videoStart, videoEnd, text], ...] (voice/caps.py), mapped to story time
+if (ep.caps) {
+  const caps = JSON.parse(fs.readFileSync(path.resolve(ROOT, ep.caps), 'utf8')).map(([a, b, s]) => [story(a), story(b), s]);
+  await page.evaluate(c => { window.__CFG.caps = c; }, caps);
+}
 await page.evaluate(async () => { for (const w of [700, 800, 900]) await document.fonts.load(`${w} 40px Cairo`, 'أبجد 123'); await document.fonts.load('40px "Noto Color Emoji"', '🌍'); await document.fonts.ready; });
 let TL;
 if (type === 'antipode') {
