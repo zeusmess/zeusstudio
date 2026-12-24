@@ -1,0 +1,64 @@
+اعملي فيديو بالكودينج: الحلقة 12 من سلسلة "الأرض 3D" لصفحة Geo عربي — «الصحراء الكبرى قد إيه؟».
+فيديو طولي 1080×1920، 30 فريم/ثانية، المدة 49.2 ثانية + 3 ثواني كارت النهاية (52.2 ثانية). من غير صوت كلام. لازم الشكل يطلع زي الوصف ده بالظبط، ومتغيّرش أي رقم ولا أي كلمة عربي.
+
+## TECH (لازم)
+- Build ONE HTML file: Three.js r160 (https://unpkg.com/three@0.160.0/build/three.module.js) for the 3D scene + a transparent 2D <canvas> on top for ALL text/graphics.
+- Everything must be a pure function of time: render(t). No setInterval/real-time animation. Then render it frame by frame (t = frame/30) in headless Chromium (Playwright or Puppeteer), screenshot each frame, and encode with ffmpeg: 1080x1920, 30 fps, H.264, yuv420p, crf 18, +faststart. Deliver the MP4. (Only if your environment has no browser/ffmpeg: record with canvas.captureStream + MediaRecorder and deliver WebM.)
+- Earth texture: https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg (night side: https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg). 1 unit = 1000 km, Earth radius 6.371, true scale for every object.
+- Font: Cairo (Google Fonts) weights 900/800/700. Arabic text RTL. Numbers in Western digits with commas (1,670).
+- NO voice-over (Egyptian Arabic voice is added later). Add only light synthesized sound effects with WebAudio/OfflineAudioContext or ffmpeg: soft whoosh when a title appears, pop for chips, fast ticks while a number counts up, ding when it lands, a soft hit for panels. Keep sfx quiet (-20 dB).
+
+## STYLE — series "الأرض 3D" (copy EXACTLY, every episode looks the same)
+- Background: deep space. Vertical gradient #050a1c (bottom) → #0b1838 (top) with ~300 tiny white stars (random alpha .15–.6, radius 0.5–2 px).
+- Earth: Phong/Standard sphere with the texture, roughness ~.6, sunlight (DirectionalLight, warm white, intensity ~3.5) from upper-left-front, very faint blue fill from the opposite side. Atmosphere: a slightly bigger sphere with a blue (#5aa0ff) Fresnel/rim glow (strong at the edge, transparent at the centre). Same rim glow on every planet in its own tint.
+- Camera: perspective, vertical FOV ~55°, smooth eased moves (smoothstep / easeInOutCubic) between the camera keys below. Never shaky, never fast cuts unless written.
+- Series badge (always visible, top centre, y≈70 px): small rounded pill, dark glass rgba(8,14,32,.8), 2 px cyan border (#4fd1ff→#b36bff gradient), text "🧊 الأرض 3D • الحلقة 12" white 26 px Cairo 800.
+- TITLE: centred, y≈175 px, white Cairo 900 (size 64 px unless written, auto-shrink to fit 960 px width), soft black shadow (blur 18). Pop-in: scale .85→1 + fade in .35 s, fade out .3 s. Optional SUB under it: a rounded "marker" tag (radius 18, padding 10×26) filled with the accent gradient, text 44 px Cairo 900 (dark #111 on amber/green, white on cyan/red/orange).
+- CHIP: rounded pill label (radius 30, padding 14×28), fill rgba(8,14,32,.88), 3 px accent-gradient border with glow (shadowBlur 18 in the accent colour), white text 40 px Cairo 800. It points to a 3D point: glowing dot (r 9, accent colour, glow) ON the point + thin 3 px leader line from the dot to the chip. The chip is offset from the point by (dx, dy) px. Pop-in with a small overshoot. "{n}" in the text = a number that counts up (easeOutCubic) from→to.
+- PANEL: glass card, width 900 px, height 290 px, centred at y≈1480 px, radius 34, fill rgba(8,14,32,.9), top highlight gradient, 3 px accent-gradient border with glow. Inside: HEAD (accent colour, 40 px Cairo 800) at top, BIG (white, 92 px Cairo 900, may count up), SUB (light grey #b8c4dd, 34 px Cairo 700).
+- RING: pulsing ring (2–3 expanding circles, accent colour, fading) around a 3D point.
+- NOTE: tiny grey text (#8a97b5, 24 px) centred at y≈1880 px (sources / scale note).
+- Watermark (always): small gold pill bottom centre y≈1800 px: little globe icon + "Geo عربي" dark text (#0a1636) on gradient #ffdf7e→#f39c12.
+- Accent gradients: amber #ffd86b→#f59e0b · cyan #4fd1ff→#b36bff · red #ff6b8b→#ff2d55 · green #6bffb0→#1fbf75 · orange #ffb36b→#ff4d1a.
+- Opening hit at t=0 (white flash 0.15 s + whoosh). Light vignette on the edges.
+
+## CTA (last ~4 s of the timeline)
+Big question (TITLE style, y≈700) + amber marker "اكتبها في الكومنتات" under it + 5 suggestion bubbles (CHIP style without leader, two rows, y≈1050–1250) popping in one by one every 0.32 s, with a pointing emoji 👇.
+
+## END CARD (3 s, appended after the timeline)
+Fade (0.3 s) to the same space background. Centred:
+- the Geo عربي logo: a circle (r 230) with the textured Earth inside (blue/green globe), gold ring border, and under it the gold pill "Geo عربي".
+- title "هتلاقينا برضه على" (amber #ffd86b, 92 px Cairo 900)
+- 3 rows (dark glass pills 900×170, gold gradient border): [YouTube red icon] "يوتيوب" … "@geo_arabic1" · [TikTok icon] "تيك توك" … "@geo.arabic1" · [Instagram gradient icon] "إنستجرام" … "@geo.arabic1". Platform name white 60 px on the right, handle gold #ffd86b 62 px on the left (LTR).
+
+## SCENE (3D)
+Earth with the texture, Africa facing the camera. Painted on the surface (shader caps = spherical circles of EQUAL AREA, not outlines): an amber cap (opacity .85, glowing white-gold edge) centred at lat 23 lon 12 that grows from 0 to an area of 9.2 million km² (angular radius 15.4°) between 5.5 and 7.4; a cyan cap (opacity .55) of China's area (9.6 million km², angular radius 15.75°) on the same centre, appearing 13.2–14.9 and fading out 19.7–20.4 (the amber cap dims to .25 while the squares show). Then 9 orange glowing squares (each 1,000×1,000 km = Egypt's area, 0.9 units with small gaps) in a 3×3 grid on the same centre, popping in one by one from 21.1 (0.48 s apart), disappearing at 28.1–29.0. Then the camera flies to the South Pole (Antarctica, add a soft fill light from the south so it is not dark), then back to the Sahara.
+Camera (lat, lon, distance, looking at the centre): 0: 20,20,26 · 5.3: 24,14,19 · 13: 26,14,18.5 · 20.2: 25,13,18 · 27.1: 24,13,18.5 · 28.6: -62,20,21 · 36.7: -70,30,22 · 40.3: 18,16,21 · 49.2: 18,16,24.
+3D points: sahara = (23,12) on the surface, ant = (-82,20) on the surface.
+
+## TIMELINE (seconds — text exactly as written, RTL Arabic)
+0.1–5.3  TITLE: «الصحراء الكبرى قد إيه؟» + SUB «🏜️» (cyan)
+5.5–12.7  TITLE: «أكبر صحرا حارة في العالم» size 56
+6.5–12.7  CHIP at [sahara] offset (0,-220) amber: «{n} مليون كم²» — {n} counts 0→9.2 with 1 decimal in 1.4 s
+13.0–20.2  TITLE: «تقريبًا قد الصين كلها! 🇨🇳» size 58
+20.4–28.3  TITLE: «= 9 مرات مصر 🇪🇬» size 64
+28.6–38.2  TITLE: «بس أكبر صحرا… أنتاركتيكا! 🧊» + SUB «صحرا تلج» (cyan)
+30.0–38.2  CHIP at [ant] offset (0,-160) cyan: «14 مليون كم²»
+38.4–44.4  TITLE: «الصحرا = مطر قليل جدًا ☔» size 56
+5.5–44.4  NOTE: «المساحات: بريتانيكا • الدواير بنفس المساحة مش بنفس الشكل»
+44.6–49.2  CTA
+
+CTA question: «عرفت المعلومة دي قبل كده؟ 👇» · marker: «اكتبها في الكومنتات» · bubbles: «صحرا أتاكاما» • «الربع الخالي 🇸🇦» • «صحرا جوبي» • «الصحرا الغربية 🇪🇬» • «أنتاركتيكا 🧊»
+
+## VOICE-OVER (do NOT generate audio — just leave room; the voice is added later at these times)
+0.2  الصحراء الكبرى… تفتكر مساحتها قد إيه؟
+5.5  دي أكبر صحرا حارة في العالم، مساحتها حوالي تسعة مليون كيلو مربع.
+13.0  يعني تقريبًا قد الصين كلها!
+20.4  ولو قارنّاها بمصر… تساع حوالي تسع مرات مساحة مصر.
+28.6  وبرغم كده… هي مش أكبر صحرا في العالم! أكبر صحرا هي أنتاركتيكا… صحرا تلج.
+38.4  عشان الصحرا معناها مكان المطر فيه قليل جدًا، مش لازم يكون حر.
+44.6  عرفت المعلومة دي قبل كده؟ اكتب في الكومنتات.
+
+## DONE WHEN
+- You deliver ONE MP4 named geo3d-12-sahara-1.mp4 (1080x1920, 30 fps, 52.2 s), with only the light sound effects.
+- Before delivering, render stills at t = 3, 10, 18, 26, 34, 42, 47, 50 and check them yourself: no text outside the frame or overlapping another text, every number exactly as written, the 3D looks like the description, the end card is there. Fix and re-render if anything is off.

@@ -1,0 +1,68 @@
+اعملي فيديو بالكودينج: الحلقة 7 من سلسلة "الأرض 3D" لصفحة Geo عربي — «كل الكواكب تدخل بين الأرض والقمر».
+فيديو طولي 1080×1920، 30 فريم/ثانية، المدة 49.2 ثانية + 3 ثواني كارت النهاية (52.2 ثانية). من غير صوت كلام. لازم الشكل يطلع زي الوصف ده بالظبط، ومتغيّرش أي رقم ولا أي كلمة عربي.
+
+## TECH (لازم)
+- Build ONE HTML file: Three.js r160 (https://unpkg.com/three@0.160.0/build/three.module.js) for the 3D scene + a transparent 2D <canvas> on top for ALL text/graphics.
+- Everything must be a pure function of time: render(t). No setInterval/real-time animation. Then render it frame by frame (t = frame/30) in headless Chromium (Playwright or Puppeteer), screenshot each frame, and encode with ffmpeg: 1080x1920, 30 fps, H.264, yuv420p, crf 18, +faststart. Deliver the MP4. (Only if your environment has no browser/ffmpeg: record with canvas.captureStream + MediaRecorder and deliver WebM.)
+- Earth texture: https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg (night side: https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg). 1 unit = 1000 km, Earth radius 6.371, true scale for every object.
+- Font: Cairo (Google Fonts) weights 900/800/700. Arabic text RTL. Numbers in Western digits with commas (1,670).
+- NO voice-over (Egyptian Arabic voice is added later). Add only light synthesized sound effects with WebAudio/OfflineAudioContext or ffmpeg: soft whoosh when a title appears, pop for chips, fast ticks while a number counts up, ding when it lands, a soft hit for panels. Keep sfx quiet (-20 dB).
+
+## STYLE — series "الأرض 3D" (copy EXACTLY, every episode looks the same)
+- Background: deep space. Vertical gradient #050a1c (bottom) → #0b1838 (top) with ~300 tiny white stars (random alpha .15–.6, radius 0.5–2 px).
+- Earth: Phong/Standard sphere with the texture, roughness ~.6, sunlight (DirectionalLight, warm white, intensity ~3.5) from upper-left-front, very faint blue fill from the opposite side. Atmosphere: a slightly bigger sphere with a blue (#5aa0ff) Fresnel/rim glow (strong at the edge, transparent at the centre). Same rim glow on every planet in its own tint.
+- Camera: perspective, vertical FOV ~55°, smooth eased moves (smoothstep / easeInOutCubic) between the camera keys below. Never shaky, never fast cuts unless written.
+- Series badge (always visible, top centre, y≈70 px): small rounded pill, dark glass rgba(8,14,32,.8), 2 px cyan border (#4fd1ff→#b36bff gradient), text "🧊 الأرض 3D • الحلقة 7" white 26 px Cairo 800.
+- TITLE: centred, y≈175 px, white Cairo 900 (size 64 px unless written, auto-shrink to fit 960 px width), soft black shadow (blur 18). Pop-in: scale .85→1 + fade in .35 s, fade out .3 s. Optional SUB under it: a rounded "marker" tag (radius 18, padding 10×26) filled with the accent gradient, text 44 px Cairo 900 (dark #111 on amber/green, white on cyan/red/orange).
+- CHIP: rounded pill label (radius 30, padding 14×28), fill rgba(8,14,32,.88), 3 px accent-gradient border with glow (shadowBlur 18 in the accent colour), white text 40 px Cairo 800. It points to a 3D point: glowing dot (r 9, accent colour, glow) ON the point + thin 3 px leader line from the dot to the chip. The chip is offset from the point by (dx, dy) px. Pop-in with a small overshoot. "{n}" in the text = a number that counts up (easeOutCubic) from→to.
+- PANEL: glass card, width 900 px, height 290 px, centred at y≈1480 px, radius 34, fill rgba(8,14,32,.9), top highlight gradient, 3 px accent-gradient border with glow. Inside: HEAD (accent colour, 40 px Cairo 800) at top, BIG (white, 92 px Cairo 900, may count up), SUB (light grey #b8c4dd, 34 px Cairo 700).
+- RING: pulsing ring (2–3 expanding circles, accent colour, fading) around a 3D point.
+- NOTE: tiny grey text (#8a97b5, 24 px) centred at y≈1880 px (sources / scale note).
+- Watermark (always): small gold pill bottom centre y≈1800 px: little globe icon + "Geo عربي" dark text (#0a1636) on gradient #ffdf7e→#f39c12.
+- Accent gradients: amber #ffd86b→#f59e0b · cyan #4fd1ff→#b36bff · red #ff6b8b→#ff2d55 · green #6bffb0→#1fbf75 · orange #ffb36b→#ff4d1a.
+- Opening hit at t=0 (white flash 0.15 s + whoosh). Light vignette on the edges.
+
+## CTA (last ~4 s of the timeline)
+Big question (TITLE style, y≈700) + amber marker "اكتبها في الكومنتات" under it + 5 suggestion bubbles (CHIP style without leader, two rows, y≈1050–1250) popping in one by one every 0.32 s, with a pointing emoji 👇.
+
+## END CARD (3 s, appended after the timeline)
+Fade (0.3 s) to the same space background. Centred:
+- the Geo عربي logo: a circle (r 230) with the textured Earth inside (blue/green globe), gold ring border, and under it the gold pill "Geo عربي".
+- title "هتلاقينا برضه على" (amber #ffd86b, 92 px Cairo 900)
+- 3 rows (dark glass pills 900×170, gold gradient border): [YouTube red icon] "يوتيوب" … "@geo_arabic1" · [TikTok icon] "تيك توك" … "@geo.arabic1" · [Instagram gradient icon] "إنستجرام" … "@geo.arabic1". Platform name white 60 px on the right, handle gold #ffd86b 62 px on the left (LTR).
+
+## SCENE (3D)
+Vertical stack (fits the vertical frame): Earth (r 6.371) at the bottom (Africa facing the camera), the Moon (r 1.737, grey noisy texture) centred 405.5 units above the Earth's centre (Moon at its FARTHEST point = apogee). Planets as spheres touching each other, stacked upwards from the Earth's surface in this order, popping in (scale 0→1 with overshoot) at their times: Mercury r 2.4395 (grey), Venus r 6.052 (pale yellow), Mars r 3.3895 (red-orange), Jupiter r 69.911 (orange/cream bands), Saturn r 58.232 (pale gold bands + a tilted ring disc, outer r ≈132), Uranus r 25.362 (pale cyan), Neptune r 24.622 (deep blue). Procedural textures (noise / bands) are fine. Camera always looks along +Y at the stack (side view) and moves: start close on the Earth, pull back to show the whole stack, follow the planets as they appear, close-up on the small gap between Neptune and the Moon, end wide.
+Camera keys (t: position → target): 0: (0,-28,3)→(0,0,1) · 4.3: (0,-40,6)→(0,0,4) · 9.1: (0,-430,205)→(0,0,205) · 12.2: (0,-60,22)→(0,0,18) · 15.6: (0,-260,110)→(0,0,100) · 20.4: (0,-330,230)→(0,0,215) · 23.5: (0,-440,206)→(0,0,205) · 32.4: (0,-70,392)→(0,0,393) · 40.8: (0,-450,206)→(0,0,205) · 49.2: (0,-470,206)→(0,0,205).
+Planet pop-in times: Mercury 12.7, Venus 13.9, Mars 15.1, Jupiter 17.0, Saturn 19.0 (ring 19.2), Uranus 20.6, Neptune 22.1.
+3D points: earthC = Earth centre, moonC = Moon centre, jupiterR = right edge of Jupiter, gapMid = middle of the gap between Neptune's top and the Moon's bottom.
+
+## TIMELINE (seconds — text exactly as written, RTL Arabic)
+0.1–5.2  TITLE: «الكواكب كلها بين الأرض والقمر؟» + SUB «هتدخل ولا لأ؟ 🤔» (cyan)
+5.4–12.0  TITLE: «القمر في أبعد نقطة 🌙» size 60
+6.0–12.0  CHIP at [moonC] offset (0,180) cyan: «{n} كم» — {n} counts 0→405500 in 1.7 s
+6.6–12.0  CHIP at [earthC] offset (0,-160) green: «الأرض 🌍»
+12.2–16.3  TITLE: «عطارد • الزهرة • المريخ» size 58
+16.6–23.3  TITLE: «المشتري • زحل • أورانوس • نبتون» size 52
+18.0–23.3  CHIP at [jupiterR] offset (60,0) orange: «المشتري 🪐»
+23.5–32.2  TITLE: «دخلوا كلهم! 😮» size 70
+24.7–32.2  RING at [gapMid] amber
+25.8–32.2  PANEL amber: HEAD «وفاضل حوالي» · BIG «{n} كم» · SUB «بين نبتون والقمر» — {n} counts 0→17000
+32.4–44.4  TITLE: «المسافة للقمر أكبر بكتير من ما بنتخيل» size 52
+5.4–44.4  NOTE: «أقطار الكواكب: ناسا • القمر في أبعد نقطة (405,500 كم)»
+44.6–49.2  CTA
+
+CTA question: «تحب نحط إيه المرة الجاية بين الأرض والقمر؟ 👇» · marker: «اكتبها في الكومنتات» · bubbles: «الشمس ☀️» • «الأرض 50 مرة» • «برج خليفة 🏙️» • «كل المحيطات» • «الأهرامات 🔺»
+
+## VOICE-OVER (do NOT generate audio — just leave room; the voice is added later at these times)
+0.2  لو صفّينا كل كواكب المجموعة الشمسية… هتدخل بين الأرض والقمر؟
+5.4  القمر لما بيكون في أبعد نقطة عننا، المسافة بين مركزه ومركز الأرض حوالي أربعمية وخمسة آلاف كيلو.
+12.2  نحط عطارد، والزهرة، والمريخ…
+16.6  والمشتري العملاق، وزحل، وأورانوس، ونبتون.
+23.5  والنتيجة؟ دخلوا كلهم! وفاضل حوالي سبعتاشر ألف كيلو كمان.
+32.4  ده معناه إن المسافة بينا وبين القمر أكبر بكتير من ما بنتخيل.
+44.6  تحب نحط إيه المرة الجاية بين الأرض والقمر؟ اكتبها في الكومنتات.
+
+## DONE WHEN
+- You deliver ONE MP4 named geo3d-07-planets-1.mp4 (1080x1920, 30 fps, 52.2 s), with only the light sound effects.
+- Before delivering, render stills at t = 3, 10, 18, 26, 34, 42, 47, 50 and check them yourself: no text outside the frame or overlapping another text, every number exactly as written, the 3D looks like the description, the end card is there. Fix and re-render if anything is off.
