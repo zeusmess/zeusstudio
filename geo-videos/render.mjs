@@ -103,6 +103,10 @@ if (type === 'antipode') {
   TL = await page.evaluate(() => window.__TL);
 } else {
   await page.addScriptTag({ path: path.join(ROOT, 'common.js') });
+  if (ep.icons) await page.evaluate(async src => {
+    window.__ICONS = {};
+    for (const [k, u] of Object.entries(src)) { const im = new Image(); im.src = u; await im.decode(); window.__ICONS[k] = im; }
+  }, Object.fromEntries(Object.entries(ep.icons).map(([k, f]) => [k, `data:image/png;base64,${fs.readFileSync(path.resolve(ROOT, f)).toString('base64')}`])));
   await page.addScriptTag({ path: path.join(ROOT, 'scenes', `${type}.js`) });
   TL = await page.evaluate(() => { window.render = window.SCENE.render; return { end: window.SCENE.duration }; });
   if (TM) TL.end = video(TL.end);

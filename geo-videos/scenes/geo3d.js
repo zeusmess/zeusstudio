@@ -11,6 +11,7 @@
      ring   {at, color?, r?}                                pulsing ring on a 3D point
      vignette {color?, a?}
      note   {text}                                           small footnote at the bottom
+     icon   {name, x, y, size?, rot?}                        picture sticker from CFG.icons (episode `icons`: {name: svg/png path})
      cta    {}                                               uses CFG.cta1 / cta2 / cta list
    Extra sound cues: CFG.cues [{t, k, ...}]. Flashes: CFG.flashes [{t, a?, color?}]. */
 (() => {
@@ -42,6 +43,7 @@
     if (e.silent) continue;
     if (e.k === 'title' && e.t0 > .5) { cue(e.t0, 'whoosh', { d: .9, f0: 400, f1: 2600, g: .25 }); if (e.sub) cue(e.t0 + .35, 'pop', { f: 700 }); }
     if (e.k === 'chip') cue(e.t0, 'pop', { f: 640 + (e.t0 * 37 % 300), d: .1, g: .3 });
+    if (e.k === 'icon') cue(e.t0, 'pop', { f: 520, d: .12, g: .3 });
     if (e.k === 'panel') { cue(e.t0, 'hit', { g: .5 }); cue(e.t0 + .1, 'ding', { f: 1046.5 }); }
     if (e.k === 'span') cue(e.t0 + .1, 'riser', { d: Math.max(.5, ((e.grow || [0, 1])[1] || 1) * .9), f0: 300, f1: 1400, g: .16 });
     if ((e.k === 'chip' || e.k === 'panel') && e.count) {
@@ -139,6 +141,12 @@
           if (e.big) txt(fill(e.big, e, t), W / 2, top + (e.head ? 150 : 110) + en.dy, { size: e.bigSize || 96, alpha: en.a, scale: en.s, shadow: false, glow: 26, glowColor: acc[0], maxW: 880 });
           if (e.sub) txt(e.sub, W / 2, top + h - 52 + en.dy, { size: 36, weight: 800, alpha: en.a, scale: en.s, shadow: false, maxW: 880 });
           break;
+        }
+        case 'icon': {
+          const im = (window.__ICONS || {})[e.name]; if (!im) break;
+          const s = (e.size || 170) * E.outBack(seg(t, e.t0, e.t0 + .45)); if (s <= 0) break;
+          ctx.save(); ctx.globalAlpha = a; ctx.translate(e.x ?? W / 2, (e.y ?? 960) + Math.sin((t - e.t0) * 2.2) * 6); ctx.rotate((e.rot || 0) + Math.sin((t - e.t0) * 1.7) * .03);
+          ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; ctx.drawImage(im, -s / 2, -s / 2, s, s); ctx.restore(); break;
         }
         case 'note': txt(e.text, W / 2, H - 92, { size: 26, weight: 700, alpha: a * .8, color: '#cfe3ff', shadow: true, maxW: 1000 }); break;
         case 'cta': {
