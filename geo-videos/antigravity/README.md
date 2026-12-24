@@ -36,23 +36,41 @@ Antigravity هو برنامج من جوجل، بتديله الطلب وهو ي�
 
 ## 2) حلقة واحدة
 
-1. في Antigravity افتح **Agent Manager** (أو الـ chat اللي على الجنب)، واعمل Agent جديد.
-2. انسخ الطلب ده وغيّر رقم الحلقة بس:
+**كود الـ 10 حلقات جاهز ومتجرّب.** لكل حلقة فيه 3 ملفات:
+- `blender/<name>.py`: مشهد الـ 3D.
+- `episodes/<slug>.json`: الكلام اللي بيظهر على الشاشة.
+- `voice/scripts/<slug>.json`: جمل الفويس أوفر.
 
+يعني فاضل الصوت والرندر بس.
+
+**أسرع طريقة (من غير Agent):** اكتب الأمرين دول في الـ Terminal:
+```bash
+set -a; source .env; set +a
+python3 voice/tts_elevenlabs.py planets-1
+bash tools/make_episode.sh planets-1 planets
 ```
-اقرا AGENTS.md الأول، وبعدها antigravity/episodes/07-planets-1.md.
-اعمل الحلقة دي بالظبط زي ما مكتوب، وبنفس شكل الحلقات اللي فاتت (blender/water.py و episodes/spin-1.json).
-1) اكتب blender script وجرّبه على كام لقطة صغيرة، وفرجني على الصور.
-2) اعمل episodes/<slug>.json و voice/scripts/<slug>.json.
-3) شغّل: set -a; source .env; set +a; python3 voice/tts_elevenlabs.py <slug>
-4) شغّل: bash tools/make_episode.sh <slug> <blender_script_name>
-5) اعمل stills وراجعها، وبعدين ابعتلي out/<slug>_final.mp4.
-متعدّلش أي ملف مشترك (lib.py, geo3d.js, render.mjs, voice/script.json).
+الفيديو النهائي هيطلع في `out/planets-1_final.mp4`.
+
+| # | slug | اسم الـ blender |
+|---|---|---|
+| 7 | planets-1 | planets |
+| 8 | people-1 | people |
+| 9 | sky-1 | sky |
+| 10 | sun-1 | sun |
+| 11 | nile-2 | nile2 |
+| 12 | sahara-1 | sahara |
+| 13 | light-1 | light |
+| 14 | mars-1 | mars |
+| 15 | moon-1 | moon |
+| 16 | pacific-1 | pacific |
+
+**بـ Agent (Opus 5.5)، لو عايز يراجع ويظبط:**
 ```
-
-3. الـ Agent هيكتب الكود، ويشغّله، ويوريك صور قبل الرندر الكامل. وافق على كل خطوة لما يسألك.
-
----
+اقرا AGENTS.md و antigravity/episodes/07-planets-1.md.
+الكود جاهز. شغّل الصوت والرندر للحلقة planets-1،
+وبعدين اعمل stills وراجعها: لو فيه كلام طالع برة الشاشة أو رقم غلط، صلّحه في episodes/planets-1.json بس.
+متعدّلش أي ملف مشترك (lib.py, kit.py, geo3d.js, render.mjs, voice/script.json).
+```
 
 ## 3) كذا حلقة في نفس الوقت
 

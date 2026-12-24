@@ -3,6 +3,9 @@
 - **slug:** `mars-1` · **Blender script:** `blender/mars.py` · **episode:** 14 · **duration (story):** 41 s
 - **Template to copy:** `blender/water.py (two planets side by side)`
 
+> ✅ **الكود جاهز:** `blender/mars.py` (المشهد) · `episodes/mars-1.json` (الكتابة على الشاشة) · `voice/scripts/mars-1.json` (جمل الصوت).
+> اتجرّب على لقطات صغيرة. فاضل بس: الصوت (`python3 voice/tts_elevenlabs.py mars-1`) والرندر (`bash tools/make_episode.sh mars-1 mars`).
+
 ## Facts (only these numbers go on screen)
 - Mars diameter 6,779 km (~53% of Earth). Gravity 3.71 m/s² ≈ 38% of Earth → 70 kg feels like ~27 kg.
 - Olympus Mons ≈ 21.9 km high (~2.5 × Everest). A Mars day = 24 h 37 min (NASA Mars fact sheet).
@@ -12,18 +15,8 @@ Earth and Mars (red procedural material: noise + dark patches) side by side at t
 Everest cone next to Olympus Mons (wide shield volcano). Simple person figure jumping higher on Mars (2 capsules).
 Anchors to export in `anchors()`: every point a chip/ring/span points at (e.g. object centres, tops, edges).
 
-## Voice lines → `voice/scripts/mars-1.json`
-```json
-{"story": [
-  [0.2, "لو المريخ وقف جنب الأرض… هيبان قد إيه؟"],
-  [4.5, "قطره حوالي نص قطر الأرض بس."],
-  [9.0, "والجاذبية فيه ضعيفة: لو وزنك سبعين كيلو، هتحس إنك سبعة وعشرين بس!"],
-  [16.0, "وفيه أعلى بركان في المجموعة الشمسية: أوليمبوس، ارتفاعه حوالي اتنين وعشرين كيلو."],
-  [23.0, "يعني أعلى من إفرست مرتين ونص!"],
-  [29.0, "واليوم هناك أطول من يومنا بسبعة وتلاتين دقيقة بس."],
-  [36.0, "تحب تعيش على المريخ؟ اكتب رأيك في الكومنتات."]
-]}
-```
+## Voice lines
+In `voice/scripts/mars-1.json` (story times in seconds).
 
 ## On-screen events (`episodes/mars-1.json`, copy `episodes/spin-1.json`)
 - One `title` per voice line, starting at the line's story time (short version of the line, 1 emoji).
