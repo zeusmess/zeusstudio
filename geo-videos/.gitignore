@@ -2,3 +2,4 @@ node_modules
 out/
 .blender-venv/
 blender/__pycache__/
+.env

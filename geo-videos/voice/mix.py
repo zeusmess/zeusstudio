@@ -58,7 +58,13 @@ first = 0
 for e, L in script.items():
     if e == slug: break
     if "@" not in e: first += len(L)
-lines = script[slug]
+lines = script.get(slug, [])
+# per-episode voice (parallel-friendly): voice/scripts/<slug>.json + voice/lines/<slug>/NN.mp3
+SCR = os.path.join(HERE, 'scripts', f'{slug}.json')
+if os.path.exists(SCR):
+    _s = json.load(open(SCR)); lines = _s.get('video') or _s['story']
+LINE = (lambda j: os.path.join(HERE, 'lines', slug, f'{j:02d}.mp3')) if os.path.isdir(os.path.join(HERE, 'lines', slug)) \
+    else (lambda j: os.path.join(HERE, 'lines', f'{first + j:02d}.mp3'))
 
 dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video],
                            capture_output=True, text=True, check=True).stdout)
@@ -66,7 +72,7 @@ N = int(dur * SR)
 vo = np.zeros(N, np.float32)
 cursor, log = 0.0, []
 for j, (t, text) in enumerate(lines):
-    a = decode(os.path.join(HERE, 'lines', f'{first + j:02d}.mp3'))
+    a = decode(LINE(j))
     for c0, c1 in CUTS.get((slug, j), []):
         a = np.concatenate([a[:int(c0 * SR)], a[int(c1 * SR):]])
     a = tighten(a, min_gap=99) if slug in NATURAL else tighten(a)
