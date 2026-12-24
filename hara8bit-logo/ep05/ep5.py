@@ -228,7 +228,7 @@ def s_office(t, at):
     put(fr, "m", 330, 880, "neutral" if at < T["L05"] else "sad", at, scale=0.85, look=0.6)
     run = ease(t / 0.7)
     put(fr, "Y", 1300 - 450 * run, 980, "shock" if at < T["L05"] else "sad", at, scale=0.85, look=-0.7)
-    paste(fr, text_layer("أول يوم شغل", 54, "Cairo", (40, 44, 60), False), W / 2, 210, ease(t / 0.3) * (1 - ease((t - 1.6) / 0.4)))
+    paste(fr, text_layer("أول يوم شغل", 54, "Cairo", (40, 44, 60), False), W / 2, 505, ease(t / 0.3) * (1 - ease((t - 1.6) / 0.4)))
     return fr
 
 
@@ -295,11 +295,11 @@ def flashback(at, p):
 
 def s_letter(t, at):
     fr = Image.new("RGBA", (W, H), (36, 30, 40, 255))
-    paste(fr, letter_paper(), 540, 1000, ease(t / 0.4), scale=0.88 + 0.04 * ease(t / 2))
+    paste(fr, letter_paper(), 540, 930, ease(t / 0.4), scale=0.84 + 0.04 * ease(t / 2))
     paste(fr, envelope(0.6), 200, 300, 1.0)
     if at > T["L06"] + 1.0:
         p = (at - T["L06"] - 1.0) / 3.0
-        paste(fr, flashback(at, min(1, p)), 800, 330, ease(p * 3) * (1 - ease((at - T["E06"] + 0.2) / 0.5)))
+        paste(fr, flashback(at, min(1, p)), 800, 290, ease(p * 3) * (1 - ease((at - T["E06"] + 0.2) / 0.5)))
     return zoom(fr, 1.0 + 0.06 * ease(t / 6), 540, 900)
 
 
@@ -347,7 +347,7 @@ def s_end(t, at):
     paste(fr, text_layer("فيه ناس بتعيش", 96, color=NIGHT["text"]), W / 2, 760, ease(t / 0.4))
     paste(fr, text_layer("قدّامك بـ ٧ دقايق…", 96, color=NIGHT["text"]), W / 2, 890, ease((t - 0.4) / 0.4))
     paste(fr, text_layer("عشان إنت ماتتأخرش.", 56, "Cairo", CREAM, False), W / 2, 1060, ease((t - 1.1) / 0.4))
-    paste(fr, text_layer("مين كان بيقدّملك الساعة؟ منشنه 👇", 38, "Cairo", NIGHT["star"], False), W / 2, 1180, ease((t - 1.8) / 0.4))
+    paste(fr, text_layer("مين كان بيقدّملك الساعة؟ منشنه في الكومنتس", 38, "Cairo", NIGHT["star"], False), W / 2, 1180, ease((t - 1.8) / 0.4))
     paste(fr, text_layer("حكاية رقم ٠٥", 40, "Cairo", CREAM, False), W / 2, 1300, ease((t - 2.2) / 0.4))
     return fr
 
@@ -367,6 +367,14 @@ ROUTE = [("years", s_years), ("room", s_room), ("loss", s_loss), ("fix", s_fix),
 CUTS = ("room", "loss", "office", "night", "letter", "fwd", "end", "tease")
 
 
+@lru_cache(None)
+def handle_img():
+    from style import font as _f
+    def draw(c):
+        c.d.text((200 * 4, 30 * 4), "@hara.8bit", font=_f("Cairo", 30 * 4), fill=(255, 255, 255), anchor="mm", direction="ltr")
+    return layer(400, 60, draw)
+
+
 def frame_at(t):
     if t < T["years"]:
         fr = s_cold(t)
@@ -376,9 +384,9 @@ def frame_at(t):
             if t >= T[nm]:
                 name, fn = nm, f
         fr = fn(t - T[name], t)
-    K.captions(fr, t)
+    K.captions(fr, t, y=1540)
     if T["room"] <= t < T["end"]:
-        paste(fr, text_layer("@hara.8bit", 30, "Cairo", (255, 255, 255), False, w=400, h=60), 140, 70, 0.45)
+        paste(fr, handle_img(), 140, 70, 0.45)
     for nm in CUTS:
         c = T[nm]
         if c - 0.3 <= t < c + 0.3:
@@ -437,14 +445,14 @@ def soundtrack(path):
 
 def cover():
     """No spoilers: the three clocks, the photo, Youssef looking up at them."""
-    fr = s_room(3.0, T["room"] + 0.5)
+    fr = s_room(3.0, T["L03"] + 1.0)
     grad = Image.new("L", (1, H)); grad.putdata([int(235 * max(0, 1 - (y - 160) / 300)) if y > 160 else 235 for y in range(H)])
     dark = Image.new("RGBA", (W, H), (10, 8, 24, 255)); dark.putalpha(grad.resize((W, H)))
     fr.alpha_composite(dark)
     paste(fr, text_layer("٧ دقايق", 160, h=320), W / 2, 200)
     tile = Image.open("/home/user/zeusstudio/hara8bit-logo/C-kahraman-8x8.png").convert("RGBA").resize((150, 150), Image.NEAREST)
-    paste(fr, tile, 735, 1700)
-    paste(fr, text_layer("حكاية رقم ٠٥", 52, "Cairo", CREAM, False, w=420, h=120), 470, 1700)
+    paste(fr, tile, 900, 1430)
+    paste(fr, text_layer("حكاية رقم ٠٥", 48, "Cairo", CREAM, False, w=360, h=100), 900, 1570)
     out = OUT / "ep05_cover.png"
     fr.convert("RGB").save(out)
     return out
