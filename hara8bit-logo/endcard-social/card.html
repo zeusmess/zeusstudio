@@ -9,8 +9,9 @@
 #tag{top:950px;font-family:C;font-size:58px;color:#fff}
 #hand{display:none}
 #follow{top:1095px;font-family:C;font-size:46px;color:#AAA0DC}
-.row{position:absolute;left:150px;width:780px;height:150px;background:#201a3e;border-radius:40px;display:flex;align-items:center;direction:ltr}
-.ic{width:110px;height:110px;margin-left:24px;border-radius:30px;position:relative;flex:none}
+.row{position:absolute;left:150px;width:780px;height:150px;background:#201a3e;clip-path:polygon(0 20px,10px 20px,10px 10px,20px 10px,20px 0,calc(100% - 20px) 0,calc(100% - 20px) 10px,calc(100% - 10px) 10px,calc(100% - 10px) 20px,100% 20px,100% calc(100% - 20px),calc(100% - 10px) calc(100% - 20px),calc(100% - 10px) calc(100% - 10px),calc(100% - 20px) calc(100% - 10px),calc(100% - 20px) 100%,20px 100%,20px calc(100% - 10px),10px calc(100% - 10px),10px calc(100% - 20px),0 calc(100% - 20px));border-left:10px solid #FFAA00;display:flex;align-items:center;direction:ltr}
+.ic{width:110px;height:110px;margin-left:24px;position:relative;flex:none;background:#FFD666}
+.ic i{position:absolute;width:11px;height:11px}
 .h{font-family:C;font-size:58px;color:#fff;margin-left:40px}
 .n{font-family:C;font-size:30px;color:#AAA0DC;position:absolute;right:40px}
 .star{position:absolute;width:12px;height:12px;background:#FFD666}
@@ -18,18 +19,11 @@
 <div id="stars"></div><div id="sq"><div id="cat"></div></div>
 <div class="t" id="title">حارة ٨ بِت</div><div class="t" id="tag">حكاية جديدة كل يومين</div><div class="t" id="hand">@hara.8bit</div>
 <div class="t" id="follow">تابعنا على</div>
-<div class="row" id="r0" style="top:1190px"><div class="ic">
-<svg viewBox="0 0 110 110" width="110" height="110"><rect width="110" height="110" rx="30" fill="#000"/>
-<g transform="translate(29,20)"><path d="M33 0h12c1 9 7 15 16 16v12c-6 0-11-2-16-5v24a19 19 0 1 1-19-19c1 0 3 0 4 0v12a7.5 7.5 0 1 0 5 7z" fill="#25F4EE" transform="translate(-3,-2)"/>
-<path d="M33 0h12c1 9 7 15 16 16v12c-6 0-11-2-16-5v24a19 19 0 1 1-19-19c1 0 3 0 4 0v12a7.5 7.5 0 1 0 5 7z" fill="#FE2C55" transform="translate(3,2)"/>
-<path d="M33 0h12c1 9 7 15 16 16v12c-6 0-11-2-16-5v24a19 19 0 1 1-19-19c1 0 3 0 4 0v12a7.5 7.5 0 1 0 5 7z" fill="#fff"/></g></svg></div>
+<div class="row" id="r0" style="top:1190px"><div class="ic"></div>
 <div class="h">@hara.8bit</div><div class="n">TikTok</div></div>
-<div class="row" id="r1" style="top:1370px"><div class="ic">
-<svg viewBox="0 0 110 110" width="110" height="110"><defs><radialGradient id="ig" cx="0.3" cy="1.05" r="1.2"><stop offset="0" stop-color="#FFDC80"/><stop offset="0.25" stop-color="#FCAF45"/><stop offset="0.45" stop-color="#F56040"/><stop offset="0.65" stop-color="#E1306C"/><stop offset="0.85" stop-color="#C13584"/><stop offset="1" stop-color="#5851DB"/></radialGradient></defs>
-<rect width="110" height="110" rx="30" fill="url(#ig)"/><rect x="24" y="24" width="62" height="62" rx="18" fill="none" stroke="#fff" stroke-width="8"/><circle cx="55" cy="55" r="15" fill="none" stroke="#fff" stroke-width="8"/><circle cx="74" cy="36" r="5" fill="#fff"/></svg></div>
+<div class="row" id="r1" style="top:1370px"><div class="ic"></div>
 <div class="h">@hara.8bit</div><div class="n">Instagram</div></div>
-<div class="row" id="r2" style="top:1550px"><div class="ic">
-<svg viewBox="0 0 110 110" width="110" height="110"><rect width="110" height="110" rx="30" fill="#fff"/><rect x="14" y="28" width="82" height="54" rx="16" fill="#FF0000"/><path d="M47 42l22 13-22 13z" fill="#fff"/></svg></div>
+<div class="row" id="r2" style="top:1550px"><div class="ic"></div>
 <div class="h">@hara8bit</div><div class="n">YouTube</div></div>
 <script>
 const G=["X......X","XX....XX","XXXXXXXX","XEEXXERX","XXXXXXXX","XXXXXXXX",".XXXXXX.","..XXXX.."];
@@ -39,6 +33,18 @@ const S=[[90,180],[950,240],[160,1650],[880,1580],[520,150],[60,1100],[1000,1250
 const st=document.getElementById('stars');S.forEach(([x,y])=>{const d=document.createElement('div');d.className='star';d.style.left=x+'px';d.style.top=y+'px';st.appendChild(d);});
 const cl=v=>Math.max(0,Math.min(1,v));const eo=v=>1-Math.pow(1-v,3);
 const back=v=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(v-1,3)+c1*Math.pow(v-1,2)};
+
+const IC=[
+["..........","....XX....","....XXX...","....XXXX..","....XX.X..","..XXXX....",".XXXXX....",".XX.XX....",".XXXXX....","..XXX....."],
+["..........",".XXXXXXXX.",".X.....AX.",".X..XX..X.",".X.X..X.X.",".X.X..X.X.",".X..XX..X.",".X......X.",".XXXXXXXX.",".........."],
+["..........","..........","..XXXXXX..",".XXXAXXXX.",".XXXAAXXX.",".XXXAAAXX.",".XXXAAXXX.",".XXXAXXXX.","..XXXXXX..",".........."]];
+const IC_C={X:'#0a0812',A:'#FFAA00',R:'#EB283C'};
+document.querySelectorAll('.ic').forEach((el,k)=>{
+ const put=(x,y,c)=>{const p=document.createElement('i');p.style.left=x*11+'px';p.style.top=y*11+'px';p.style.background=c;el.appendChild(p);};
+ if(k==0){IC[0].forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='X'){put(x-1,y-1,'#FFAA00');}}));
+          IC[0].forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='X'){put(x+1,y+1,'#EB283C');}}));}
+ IC[k].forEach((r,y)=>[...r].forEach((c,x)=>{if(c!='.')put(x,y,IC_C[c]);}));
+});
 window.setT=t=>{
  // square pops in 0-0.45s, snapped to 8-bit steps
  let k=cl(t/0.45);let s=k<1?back(k):1;s=Math.round(s*12)/12;
