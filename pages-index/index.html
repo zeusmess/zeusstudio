@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فهرس البيدجات</title>
+<meta name="claude:search" content="Arabic index of four social media pages and the Claude Code sessions behind each one. Each session card has artwork from its own page's world: mihrab and mushaf, a night alley with characters, the globe, and pyramids with neon. You can search, show only sessions waiting on you, open a session, and copy page links.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@800&family=Lalezar&family=Readex+Pro:wght@400;600&family=Reem+Kufi:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f3ff}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:#0b0a18;color:var(--ink);font:16px/1.7 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+header{padding-block:26px 18px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between}
+h1{font:400 clamp(34px,6vw,52px)/1.1 Lalezar,sans-serif;margin:0}header p{margin:0;color:#b9b4d6;font-size:14px}
+.worlds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:clamp(300px,42vw,440px)}
+.worlds a{position:relative;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;padding:18px clamp(12px,2vw,26px);isolation:isolate}
+.worlds .art{position:absolute;inset:0;z-index:-1;transition:transform .5s}.worlds a:hover .art{transform:scale(1.04)}
+.worlds a::after{content:"";position:absolute;inset:40% 0 0;z-index:-1;background:linear-gradient(transparent,var(--bg) 82%)}
+.worlds b{font-size:clamp(24px,3.2vw,40px);line-height:1.15}.worlds span{font-size:14px;color:var(--soft)}
+.art svg{width:100%;height:100%;display:block}.art{background-size:cover;background-position:center}
+#baqiyat,.baqiyat{--bg:#0d1540;--card:#172258;--soft:#d9cfb8;--hi:#ffd590;--on:#1b1233;--f:"Reem Kufi"}
+#hara,.hara{--bg:#171029;--card:#231b45;--soft:#cfc5ea;--hi:#ffd35c;--on:#171029;--f:Lalezar}
+#geo,.geo{--bg:#061a38;--card:#0b2850;--soft:#bcd6ef;--hi:#ffb524;--on:#06203f;--f:Cairo}
+#masr,.masr{--bg:#1d0a38;--card:#321358;--soft:#e2c9ee;--hi:#ff9a4d;--on:#230b3f;--f:Lalezar}
+.worlds b,section h2,h3{font-family:var(--f),"Readex Pro",sans-serif;font-weight:600}
+#hara h2,#hara h3,#masr h2,#masr h3,.hara b,.masr b{font-weight:400}#geo h2,#geo h3,.geo b{font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding-block:22px}
+input{flex:1 1 240px;min-height:48px;font-size:16px;padding:0 16px;border-radius:12px;border:1px solid #57507e;background:#17142b}
+input::placeholder{color:#a9a3c8}
+button{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #57507e;background:#17142b;cursor:pointer}
+button[aria-pressed=true]{background:#ffd35c;color:#171029;border-color:#ffd35c}
+section{background:var(--bg);padding-block:clamp(34px,5vw,60px)}
+.head{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;margin-bottom:24px}
+h2{font-size:clamp(34px,5vw,50px);line-height:1.1;margin:0;color:var(--hi)}.head p{margin:4px 0 0;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a,.links button,.more a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--hi) 55%,transparent);background:none;text-decoration:none;font-size:15px}
+.links a:hover,.links button:hover,.more a:hover{background:var(--hi);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{position:relative;border-radius:20px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;isolation:isolate}
+article .art{height:210px;flex:none;position:relative}
+article .art::after{content:"";position:absolute;inset:55% 0 -1px;background:linear-gradient(transparent,var(--card))}
+.body{padding:4px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1;align-items:flex-start}
+article.big{grid-column:1/-1;min-height:360px;justify-content:center}
+article.big .art{position:absolute;inset:0;height:auto;z-index:-1}
+article.big .art::after{inset:0;background:linear-gradient(to left,var(--card) 40%,color-mix(in srgb,var(--card) 70%,transparent) 56%,transparent 74%)}
+article.big .art .img,article.big .art svg{position:absolute;inset-block:0;left:0;width:62%;height:100%}
+article.big .body{width:56%;flex:none;padding:28px}
+.img{width:100%;height:100%;background-size:cover;background-position:center}
+#baqiyat h3{font-family:"Readex Pro",sans-serif}#hara .img{background-position:center 8%}.worlds .hara .img{background-position:33% 50%}.worlds .geo .img{background-position:56% 50%}
+h3{font-size:clamp(23px,2.6vw,30px);line-height:1.25;margin:0}
+.tag{font-size:14px;font-weight:600;padding:3px 12px;border-radius:999px;background:#ffffff1f}
+.wait .tag{background:var(--hi);color:var(--on)}
+article p{margin:0;max-width:62ch}.need{font-weight:600;color:var(--hi)}
+.meta{font-size:14px;color:var(--soft);overflow-wrap:anywhere}bdi{direction:ltr;unicode-bidi:isolate}
+.open{margin-top:auto;display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:12px;background:var(--hi);color:var(--on);font-weight:600;text-decoration:none}
+.open:hover{filter:brightness(1.1)}.more{display:flex;flex-wrap:wrap;gap:8px}
+.extra{margin-top:26px}.extra h4{font-size:19px;margin:0 0 10px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.days li{background:var(--card);border-radius:14px;padding:14px}.days b{display:block;color:var(--hi)}
+#none{padding-block:40px;font-size:18px}[hidden]{display:none!important}
+footer{padding-block:24px 40px;color:#b9b4d6;font-size:14px}
+@media(max-width:760px){
+ .worlds{grid-template-columns:repeat(2,minmax(0,1fr));height:auto}.worlds a{height:200px}
+ .grid{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:minmax(0,1fr)}.days li{display:flex;gap:14px;padding:12px 14px}.days b{flex:0 0 92px}
+ article.big{min-height:0}article.big .art{position:relative;height:210px}
+ article.big .art::after{inset:55% 0 -1px;background:linear-gradient(transparent,var(--card))}
+ article.big .art .img,article.big .art svg{width:100%}article.big .body{width:auto;padding:4px 22px 22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="wrap"><header><h1>فهرس البيدجات</h1><p id="upd"></p></header></div>
+<nav class="worlds" id="worlds" aria-label="البيدجات"></nav>
+<div class="wrap tools"><input id="q" type="search" placeholder="دوّر على حلقة أو سيشن أو ملف" aria-label="بحث"><button id="only" aria-pressed="false"></button><button id="copyall">نسخ لينكات كل البيدجات</button></div>
+<main id="main"></main><p class="wrap" id="none" hidden>مفيش سيشن بالكلام ده. جرّب كلمة تانية.</p>
+<div class="wrap"><footer>السيشنات مترتبة في كل بيدج: اللي مستنياك الأول. إنستجرام مصر 3000 لسه مش مربوط، ومفيش قناة يوتيوب معروفة لباقيات ولا لمصر 3000.</footer></div>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let uid=0;
+const svg=(b,vb="0 0 600 340")=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b}</svg>`;
+// عالم باقيات: ليل كحلي، دهبي، ونجمة تمانية
+const star=(x,y,r,w=1.5,o=1)=>`<g transform="translate(${x} ${y})" fill="none" stroke="#ffd590" stroke-width="${w}" opacity="${o}"><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}"/><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" transform="rotate(45)"/></g>`;
+const holy=b=>{const i=++uid;return svg(`<defs><linearGradient id="n${i}" x2=".6" y2="1"><stop stop-color="#2a3a8c"/><stop offset=".6" stop-color="#101a4c"/><stop offset="1" stop-color="#4a2a52"/></linearGradient><linearGradient id="g${i}" x2="0" y2="1"><stop stop-color="#fff0cf"/><stop offset=".5" stop-color="#ffd590"/><stop offset="1" stop-color="#c8864a"/></linearGradient><radialGradient id="h${i}"><stop stop-color="#ffcf8a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient><pattern id="p${i}" width="76" height="76" patternUnits="userSpaceOnUse">${star(38,38,19,1,.22)}</pattern></defs><rect width="600" height="340" fill="url(#n${i})"/><rect width="600" height="340" fill="url(#p${i})"/>${b.replaceAll("@G",`url(#g${i})`).replaceAll("@H",`url(#h${i})`)}`)};
+const arch=`<path d="M170 340V170C170 90 250 60 300 18C350 60 430 90 430 170V340Z" fill="#0a1034" opacity=".72"/><path d="M170 340V170C170 90 250 60 300 18C350 60 430 90 430 170V340" fill="none" stroke="@G" stroke-width="5"/><path d="M188 340V174C188 104 256 78 300 42C344 78 412 104 412 174V340" fill="none" stroke="#ffd590" opacity=".55" stroke-width="1.5"/>`;
+const beads=Array.from({length:33},(_,k)=>{const a=k/33*6.283+1.57;return `<circle cx="${(300+92*Math.cos(a)).toFixed(1)}" cy="${(165+74*Math.sin(a)).toFixed(1)}" r="8.4" fill="@G"/>`}).join("");
+// عالم مصر 3000: غروب، أهرامات، ونيون
+const grid=`<g stroke="#29f3ff" opacity=".2">${Array.from({length:16},(_,k)=>`<path d="M${k*40} 0V340M0 ${k*40}H600"/>`).join("")}</g>`;
+const pyr=(x,y,w)=>`<path d="M${x} ${y}L${x+w} ${y+w}H${x-w}Z" fill="#c26a33"/><path d="M${x} ${y}L${x+w} ${y+w}H${x+w*.25}Z" fill="#8a4524"/>`;
+const sky=(id)=>`<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#5b1a7c"/><stop offset=".5" stop-color="#ff5a6e"/><stop offset="1" stop-color="#ffc45e"/></linearGradient></defs><rect width="600" height="340" fill="url(#${id})"/>`;
+const eye=t=>{const i="e"+ ++uid;return `<g transform="${t}"><defs><linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="700" y1="620" x2="1300" y2="1571"><stop stop-color="#ffe14d"/><stop offset=".5" stop-color="#ff7a2f"/><stop offset="1" stop-color="#ff2e88"/></linearGradient></defs><g fill="none" stroke="url(#${i})" stroke-width="60" stroke-linecap="round"><path d="M670.5 999.5L824.6 845.2A249 249 0 0 1 1176.4 845.2L1331.5 999.5L1176.4 1153.8A249 249 0 0 1 824.6 1153.8Z"/><circle cx="1000" cy="999.5" r="92"/><path d="M771 727A373 373 0 0 1 1306 807M930 1236V1420Q930 1482 872 1506M1080 1230L1220 1370Q1262 1420 1240 1480Q1210 1546 1146 1546Q1080 1544 1064 1478Q1058 1420 1121 1402"/></g><rect x="970" y="970" width="60" height="60" transform="rotate(45 1000 1000)" fill="#29f3ff"/></g>`};
+const towers=(y)=>`<path d="M0 340V${y+60}H45V${y+10}H90V${y+80}H130V${y-20}L155 ${y-55}L180 ${y-20}V${y+70}H225V${y+30}H270V${y+90}H330V${y}H372V${y-60}H410V${y+50}H450V${y-10}L480 ${y-40}V${y+60}H530V${y+15}H600V340Z" fill="#17062f" stroke="#29f3ff" stroke-width="3"/>${[[60,30],[148,0],[240,50],[345,20],[385,-35],[385,0],[463,20],[550,40]].map(([x,d],k)=>`<rect x="${x}" y="${y+d}" width="11" height="11" fill="${k%2?"#ff2e88":"#ffe14d"}"/>`).join("")}`;
+const img=u=>`<div class="img" style="background-image:url(img/${u}.webp)"></div>`;
+const ART={
+ mushaf:()=>holy(arch+`<circle cx="300" cy="170" r="130" fill="@H"/><path d="M300 190C270 165 225 162 196 172V262C228 252 272 256 300 278C328 256 372 252 404 262V172C375 162 330 165 300 190Z" fill="#fff6e2"/><path d="M300 190V278" stroke="#c8864a" stroke-width="3"/><g stroke="#b58b58" stroke-width="2.5" opacity=".7"><path d="M214 188Q255 182 286 202M214 206Q255 200 286 220M214 224Q255 218 286 238M386 188Q345 182 314 202M386 206Q345 200 314 220M386 224Q345 218 314 238"/></g><path d="M190 268L300 296L410 268L372 340H348L300 312L252 340H228Z" fill="@G"/>`),
+ mosque:()=>holy(`<circle cx="455" cy="80" r="110" fill="@H"/><path d="M470 42A42 42 0 1 0 492 112A34 34 0 1 1 470 42Z" fill="@G"/><g fill="#080d2c"><path d="M0 340V270H600V340Z"/><path d="M190 272V214C190 150 262 138 300 92C338 138 410 150 410 214V272Z"/><path d="M112 340V130L128 92L144 130V340ZM456 340V130L472 92L488 130V340Z"/><path d="M104 150H152V162H104ZM448 150H496V162H448Z"/></g><path d="M190 272V214C190 150 262 138 300 92C338 138 410 150 410 214V272" fill="none" stroke="@G" stroke-width="3"/><path d="M300 92V66M128 92V74M472 92V74" stroke="@G" stroke-width="4"/>${[222,276,324,378].map(x=>`<path d="M${x-14} 340V292Q${x-14} 278 ${x} 268Q${x+14} 278 ${x+14} 292V340Z" fill="@G"/>`).join("")}`),
+ misbaha:()=>holy(arch+`<circle cx="300" cy="165" r="140" fill="@H" opacity=".6"/>${beads}<path d="M300 245V284" stroke="@G" stroke-width="7"/><path d="M288 284H312L322 334H278Z" fill="@G"/>`),
+ crescent:()=>holy(`<circle cx="300" cy="160" r="190" fill="@H" opacity=".7"/><path d="M340 60A112 112 0 1 0 396 238A92 92 0 1 1 340 60Z" fill="@G"/>${star(370,150,24,4)}${star(120,80,10,2)}${star(490,70,12,2)}${star(505,250,9,2)}${star(90,240,13,2)}`),
+ lantern:()=>holy(`${[[150,40,.62],[300,70,1],[450,30,.62]].map(([x,y,s])=>`<path d="M${x} 0V${y}" stroke="@G" stroke-width="3"/><g transform="translate(${x} ${y}) scale(${s})"><circle cy="110" r="150" fill="@H"/><path d="M-34 44L0 6L34 44Z" fill="@G"/><path d="M-40 44H40L56 110L40 176H-40L-56 110Z" fill="#ffb65c"/><path d="M-40 44H40L56 110L40 176H-40L-56 110ZM0 44V176M-56 110H56M-40 44L40 176M40 44L-40 176" fill="none" stroke="#7a4524" stroke-width="5"/><path d="M-30 176H30L18 200H-18Z" fill="@G"/></g>`).join("")}`),
+ pyramids:()=>svg(sky("s"+ ++uid)+`<circle cx="330" cy="110" r="62" fill="#fff0b8"/>${pyr(170,110,210)}${pyr(390,150,170)}${pyr(540,200,120)}<path d="M0 268L600 226V340H0Z" fill="#1d0a38"/><path d="M0 268L600 226" stroke="#29f3ff" stroke-width="4"/><g stroke="#29f3ff" opacity=".45">${[0,1,2,3,4,5,6,7].map(k=>`<path d="M${k*85} ${268-k*6}L${k*150-230} 340"/>`).join("")}</g>`),
+ eye:()=>svg(`<rect width="600" height="340" fill="#4a1478"/>${grid}<circle cx="300" cy="170" r="152" fill="#1a0733" stroke="#ff9a4d" stroke-width="5"/>${eye("translate(90 -46) scale(.21)")}`),
+ city:()=>svg(sky("s"+ ++uid)+`<circle cx="300" cy="150" r="80" fill="#ffe9a6"/>${pyr(300,96,170)}${towers(205)}${eye("translate(230 -8) scale(.07)")}`),
+ earth:()=>img("earth")};
+for(const c of ["dahshan","youssef","barai","nawara","chair","cat"])ART[c]=()=>img("hara-"+c);
+const art=k=>`<div class="art">${(ART[k]||(()=>""))()}</div>`;
+const LAB={wait:"مستنياك",work:"شغالة دلوقتي",done:"خلصت",empty:"فاضية"},COVER={baqiyat:"mosque",hara:"cat",geo:"earth",masr:"pyramids"};
+const cnt=n=>n===1?"سيشن واحدة":n===2?"سيشنتين":n<11?n+" سيشنات":n+" سيشن";
+$("upd").textContent="آخر تحديث: "+UPDATED;
+const waiting=PAGES.flatMap(p=>p.sessions).filter(s=>s.state==="wait").length;
+$("only").textContent=`اللي مستنياك بس (${waiting})`;
+$("worlds").innerHTML=PAGES.map(p=>`<a class="${p.id}" href="#${p.id}">${art(COVER[p.id])}<b>${esc(p.name)}</b><span>${cnt(p.sessions.length)}</span></a>`).join("");
+$("main").innerHTML=PAGES.map(p=>`<section id="${p.id}"><div class="wrap"><div class="head"><div><h2>${esc(p.name)}</h2><p>${esc(p.kind)}</p></div><div class="links">${p.links.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join("")}<button data-copy="${p.id}">نسخ اللينكات</button></div></div>
+<div class="grid">${p.sessions.map((s,k)=>`<article class="${s.state}${k===0||(p.sessions.length%2===0&&k===p.sessions.length-1)?" big":""}">${art(s.art)}<div class="body"><span class="tag">${LAB[s.state]}</span><h3>${esc(s.title)}</h3>${s.need?`<p class="need">${esc(s.need)}</p>`:""}<p>${esc(s.text)}</p>${s.files.length||s.branch?`<div class="meta">${s.files.length?`الملفات: ${s.files.map(f=>`<bdi>${esc(f)}</bdi>`).join("، ")}`:""}${s.files.length&&s.branch?"<br>":""}${s.branch?`الفرع: <bdi>${esc(s.branch)}</bdi>`:""}</div>`:""}${s.more?`<div class="more">${s.more.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join("")}</div>`:""}<a class="open" href="${esc(s.url)}">افتح سيشن ${esc(p.name)} ${s.n}</a></div></article>`).join("")}</div>
+${p.plan?`<div class="extra"><h4>${esc(p.plan.title)}</h4><ul class="days">${p.plan.rows.map(([d,t])=>`<li><b>${esc(d)}</b><span>${esc(t)}</span></li>`).join("")}</ul></div>`:""}${p.docs?`<div class="extra"><h4>${esc(p.docs.title)}</h4><div class="more">${p.docs.rows.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join("")}</div><p class="meta">${esc(p.docs.note)}</p></div>`:""}</div></section>`).join("");
+const norm=t=>t.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase();
+const run=()=>{const q=norm($("q").value.trim()),o=$("only").getAttribute("aria-pressed")==="true";let any=0;
+ for(const s of document.querySelectorAll("section")){let n=0;for(const a of s.querySelectorAll("article")){const ok=(!o||a.classList.contains("wait"))&&(!q||norm(s.querySelector("h2").textContent+" "+a.textContent).includes(q));a.hidden=!ok;n+=ok}s.hidden=!n;any+=n;for(const e of s.querySelectorAll(".extra"))e.hidden=o||!!q}
+ $("none").hidden=!!any};
+$("q").addEventListener("input",run);
+$("only").addEventListener("click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");run()});
+const txt=p=>p.name+"\n"+p.links.map(([t,u])=>t+": "+u).join("\n");
+const copy=async(b,t)=>{const w=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent="اتنسخت"}catch{b.textContent="النسخ مش متاح هنا"}setTimeout(()=>b.textContent=w,1600)};
+$("copyall").addEventListener("click",e=>copy(e.currentTarget,PAGES.map(txt).join("\n\n")));
+$("main").addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b)copy(b,txt(PAGES.find(p=>p.id===b.dataset.copy)))});
+}</script></body></html>
