@@ -1,0 +1,58 @@
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:L;src:url(Lalezar.ttf)}@font-face{font-family:C;src:url(Cairo-Black.ttf)}
+*{margin:0;padding:0}body{width:1080px;height:1920px;background:#141028;overflow:hidden;position:relative}
+#sq{position:absolute;left:340px;top:250px;width:400px;height:400px;background:#FFD666}
+#cat{position:absolute;left:40px;top:40px;width:320px;height:320px}
+.px{position:absolute;width:40px;height:40px}
+.t{position:absolute;width:1080px;text-align:center;direction:rtl}
+#title{top:700px;font-family:L;font-size:190px;color:#FFD666;line-height:1.1}
+#tag{top:950px;font-family:C;font-size:58px;color:#fff}
+#hand{display:none}
+#follow{top:1095px;font-family:C;font-size:46px;color:#AAA0DC}
+.row{position:absolute;left:150px;width:780px;height:150px;background:#201a3e;border-radius:40px;display:flex;align-items:center;direction:ltr}
+.ic{width:110px;height:110px;margin-left:24px;border-radius:30px;position:relative;flex:none}
+.h{font-family:C;font-size:58px;color:#fff;margin-left:40px}
+.n{font-family:C;font-size:30px;color:#AAA0DC;position:absolute;right:40px}
+.star{position:absolute;width:12px;height:12px;background:#FFD666}
+</style></head><body>
+<div id="stars"></div><div id="sq"><div id="cat"></div></div>
+<div class="t" id="title">حارة ٨ بِت</div><div class="t" id="tag">حكاية جديدة كل يومين</div><div class="t" id="hand">@hara.8bit</div>
+<div class="t" id="follow">تابعنا على</div>
+<div class="row" id="r0" style="top:1190px"><div class="ic">
+<svg viewBox="0 0 110 110" width="110" height="110"><rect width="110" height="110" rx="30" fill="#000"/>
+<g transform="translate(29,20)"><path d="M33 0h12c1 9 7 15 16 16v12c-6 0-11-2-16-5v24a19 19 0 1 1-19-19c1 0 3 0 4 0v12a7.5 7.5 0 1 0 5 7z" fill="#25F4EE" transform="translate(-3,-2)"/>
+<path d="M33 0h12c1 9 7 15 16 16v12c-6 0-11-2-16-5v24a19 19 0 1 1-19-19c1 0 3 0 4 0v12a7.5 7.5 0 1 0 5 7z" fill="#FE2C55" transform="translate(3,2)"/>
+<path d="M33 0h12c1 9 7 15 16 16v12c-6 0-11-2-16-5v24a19 19 0 1 1-19-19c1 0 3 0 4 0v12a7.5 7.5 0 1 0 5 7z" fill="#fff"/></g></svg></div>
+<div class="h">@hara.8bit</div><div class="n">TikTok</div></div>
+<div class="row" id="r1" style="top:1370px"><div class="ic">
+<svg viewBox="0 0 110 110" width="110" height="110"><defs><radialGradient id="ig" cx="0.3" cy="1.05" r="1.2"><stop offset="0" stop-color="#FFDC80"/><stop offset="0.25" stop-color="#FCAF45"/><stop offset="0.45" stop-color="#F56040"/><stop offset="0.65" stop-color="#E1306C"/><stop offset="0.85" stop-color="#C13584"/><stop offset="1" stop-color="#5851DB"/></radialGradient></defs>
+<rect width="110" height="110" rx="30" fill="url(#ig)"/><rect x="24" y="24" width="62" height="62" rx="18" fill="none" stroke="#fff" stroke-width="8"/><circle cx="55" cy="55" r="15" fill="none" stroke="#fff" stroke-width="8"/><circle cx="74" cy="36" r="5" fill="#fff"/></svg></div>
+<div class="h">@hara.8bit</div><div class="n">Instagram</div></div>
+<div class="row" id="r2" style="top:1550px"><div class="ic">
+<svg viewBox="0 0 110 110" width="110" height="110"><rect width="110" height="110" rx="30" fill="#fff"/><rect x="14" y="28" width="82" height="54" rx="16" fill="#FF0000"/><path d="M47 42l22 13-22 13z" fill="#fff"/></svg></div>
+<div class="h">@hara8bit</div><div class="n">YouTube</div></div>
+<script>
+const G=["X......X","XX....XX","XXXXXXXX","XEEXXERX","XXXXXXXX","XXXXXXXX",".XXXXXX.","..XXXX.."];
+const C={X:'#0a0812',E:'#FFAA00',R:'#EB283C'};const cat=document.getElementById('cat');const px=[];
+G.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='.')return;const d=document.createElement('div');d.className='px';d.style.left=x*40+'px';d.style.top=y*40+'px';d.style.background=C[c];d.dataset.c=c;d.dataset.y=y;cat.appendChild(d);px.push(d);}));
+const S=[[90,180],[950,240],[160,1650],[880,1580],[520,150],[60,1100],[1000,1250],[700,1760],[300,1780],[980,700],[40,600]];
+const st=document.getElementById('stars');S.forEach(([x,y])=>{const d=document.createElement('div');d.className='star';d.style.left=x+'px';d.style.top=y+'px';st.appendChild(d);});
+const cl=v=>Math.max(0,Math.min(1,v));const eo=v=>1-Math.pow(1-v,3);
+const back=v=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(v-1,3)+c1*Math.pow(v-1,2)};
+window.setT=t=>{
+ // square pops in 0-0.45s, snapped to 8-bit steps
+ let k=cl(t/0.45);let s=k<1?back(k):1;s=Math.round(s*12)/12;
+ const sq=document.getElementById('sq');sq.style.transform=`scale(${s})`;
+ // cat rows build 0.35-1.0s
+ px.forEach(d=>{const y=+d.dataset.y;const on=t>0.35+y*0.08;d.style.opacity=on?1:0;});
+ // blink/wink
+ const wink=(t>2.55&&t<2.75);const blink=(t>1.6&&t<1.72);
+ px.forEach(d=>{const c=d.dataset.c;if(c=='E'||c=='R'){let closed=blink||(wink&&parseInt(d.style.left)>=200);d.style.background=closed?'#0a0812':C[c];}});
+ // red pixel pulse
+ px.filter(d=>d.dataset.c=='R').forEach(d=>{if(!(blink||wink))d.style.background=(Math.floor(t*4)%2&&t>1.0)?'#EB283C':'#ff5a6a';});
+ const up=(id,a,b,dist)=>{const v=eo(cl((t-a)/(b-a)));const e=document.getElementById(id);e.style.opacity=v;e.style.transform=`translateY(${Math.round((1-v)*dist/8)*8}px)`;};
+ up('title',0.9,1.35,80);up('tag',1.25,1.6,50);up('follow',1.55,1.9,40);up('r0',1.8,2.15,60);up('r1',2.05,2.4,60);up('r2',2.3,2.65,60);
+ const h=document.getElementById('hand');const n=Math.floor(cl((t-1.55)/0.6)*10);h.textContent='@hara.8bit'.slice(0,n)+((n<10&&t>1.55&&Math.floor(t*6)%2)?'_':'');
+ [...st.children].forEach((d,i)=>{d.style.opacity=(Math.floor(t*3+i*1.7)%3==0)?0.25:(t>0.2?0.9:0);});
+};
+</script></body></html>
