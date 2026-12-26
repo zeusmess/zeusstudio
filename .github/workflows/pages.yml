@@ -60,6 +60,12 @@ jobs:
           rm -rf ../dist/career
           cp -r dist ../dist/career
 
+      # The wedding invitation is plain files: /<repository>/wedding/
+      - name: Copy the wedding invitation into /wedding/
+        run: |
+          mkdir -p dist/wedding
+          cp -r wedding/index.html wedding/replies.html wedding/style.css wedding/app.js wedding/assets dist/wedding/
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
