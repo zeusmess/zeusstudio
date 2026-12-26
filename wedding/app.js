@@ -1,7 +1,6 @@
 {
-  // Guests write straight to the database; database.rules.json lets nobody but
-  // the couple read. The key of an answer is random and stays on the guest's phone.
-  const DB = 'https://starbucks-career-default-rtdb.europe-west1.firebasedatabase.app'
+  // Guests write through server/wedding-api.ts; only the couple's private link can
+  // read. The key of an answer is random and stays on the guest's phone.
   const START = Date.parse('2027-01-01T19:00:00+02:00')
   const END = Date.parse('2027-01-01T23:00:00+02:00')
   const MAX_GUESTS = 10
@@ -184,8 +183,8 @@
     if (PREVIEW) return
     const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000)
     try {
-      const r = await fetch(`${DB}/wedding/${path}.json?print=silent`, {
-        method: 'PUT', signal: stop.signal, body: JSON.stringify({ ...value, at: { '.sv': 'timestamp' } }),
+      const r = await fetch(`/api/${path}`, {
+        method: 'PUT', signal: stop.signal, body: JSON.stringify(value),
       })
       if (!r.ok) throw new Error('HTTP ' + r.status)
     } finally { clearTimeout(late) }
@@ -278,4 +277,25 @@
     $('w-text').focus()
   })
   if (PREVIEW) $('ics').hidden = true
+
+  // --- on the couple's own phone (they opened their private link once) the
+  // messages also show here, under the invitation
+  let couple = null
+  try { couple = localStorage.getItem('wedding-couple') } catch { /* private mode */ }
+  if (couple && !PREVIEW) {
+    const load = async () => {
+      const r = await fetch('/api/replies', { headers: { 'x-couple-key': couple } }).catch(() => null)
+      if (!r?.ok) return
+      const { wishes } = await r.json()
+      $('inbox').hidden = false
+      $('inbox-list').replaceChildren(...(wishes.length ? wishes.slice(0, 20) : [{ text: 'لسه محدش كتب.', name: '' }]).map((w) => {
+        const li = document.createElement('li'), p = document.createElement('p'), b = document.createElement('b')
+        p.textContent = w.text; b.textContent = w.name
+        li.append(p, b)
+        return li
+      }))
+    }
+    load()
+    setInterval(() => document.hidden || load(), 20000)
+  }
 }

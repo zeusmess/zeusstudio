@@ -2,36 +2,6 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "wedding": {
-      "admins": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid"
-        }
-      },
-      "rsvps": {
-        ".read": "auth != null && (root.child('career/admins/' + auth.uid).val() === true || root.child('wedding/admins/' + auth.uid).val() === true)",
-        "$id": {
-          ".write": "($id.matches(/^[0-9a-f]{32}$/) && newData.exists()) || (auth != null && (root.child('career/admins/' + auth.uid).val() === true || root.child('wedding/admins/' + auth.uid).val() === true))",
-          ".validate": "newData.hasChildren(['name', 'coming', 'guests', 'at'])",
-          "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80" },
-          "coming": { ".validate": "newData.isString() && newData.val().matches(/^(yes|no)$/)" },
-          "guests": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() <= 10 && ((newData.parent().child('coming').val() === 'yes' && newData.val() >= 1) || (newData.parent().child('coming').val() === 'no' && newData.val() === 0))" },
-          "at": { ".validate": "newData.val() === now" },
-          "$other": { ".validate": false }
-        }
-      },
-      "wishes": {
-        ".read": "auth != null && (root.child('career/admins/' + auth.uid).val() === true || root.child('wedding/admins/' + auth.uid).val() === true)",
-        "$id": {
-          ".write": "($id.matches(/^[0-9a-f]{32}$/) && newData.exists()) || (auth != null && (root.child('career/admins/' + auth.uid).val() === true || root.child('wedding/admins/' + auth.uid).val() === true))",
-          ".validate": "newData.hasChildren(['name', 'text', 'at'])",
-          "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80" },
-          "text": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 600" },
-          "at": { ".validate": "newData.val() === now" },
-          "$other": { ".validate": false }
-        }
-      }
-    },
     "career": {
       "admins": {
         "$uid": {

@@ -120,6 +120,13 @@ fieldset{border:0;margin:22px 0 0;padding:0}
 .sign label{font-weight:700}
 .sign input{flex:1;min-height:48px;border:0;border-bottom:1px solid var(--gold);border-radius:0;background:none;padding:4px}
 
+.inbox{background:var(--wine);color:var(--ivory);padding:88px 0}
+.inbox ul{list-style:none;margin:20px 0 28px;padding:0}
+.inbox li{padding:16px 0;border-top:1px solid rgba(236,202,147,.4);overflow-wrap:anywhere}
+.inbox li p{white-space:pre-wrap;font-size:22px}
+.inbox b{color:var(--gold-lt)}
+.inbox .btn{background:var(--ivory);color:var(--wine)}
+
 footer{position:relative;background:var(--night);color:var(--gold-lt);text-align:center;padding:130px 24px calc(96px + env(safe-area-inset-bottom));font-size:22px}
 footer .lights{position:absolute}
 .names{font-size:clamp(48px,13vw,84px);line-height:1.4}
