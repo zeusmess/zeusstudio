@@ -27,6 +27,18 @@ const text = (v: unknown, min: number, max: number): string | null => {
   return s.length >= min && s.length <= max ? s : null;
 };
 
+/** What a lantern may show: the first name alone, letters only. */
+export function firstName(full: string): string {
+  const words = full
+    .replace(/[^\p{L}\p{M}\s./]/gu, " ")
+    .split(/[\s/]+/)
+    .filter((w) => w && !w.endsWith(".") && w.length > 1);
+  while (words.length > 1 && /^(دكتور|دكتوره|دكتورة|مهندس|مهندسة|استاذ|أستاذ|أستاذة|الحاج|الحاجة|حاج|مدام|مستر|مس|dr|mr|mrs|eng)$/i.test(words[0])) words.shift();
+  const first = words[0] ?? "";
+  const name = /^(عبد|أبو|ابو|أم|ام)$/.test(first) && words[1] ? `${first} ${words[1]}` : first;
+  return name.length <= 16 ? name : "";
+}
+
 /** Answers /api/*; null for any other address. */
 export async function weddingApi(request: Request, db: D1Database | undefined): Promise<Response | null> {
   const { pathname } = new URL(request.url);
@@ -40,6 +52,14 @@ export async function weddingApi(request: Request, db: D1Database | undefined): 
       db.prepare("SELECT id, name, text, at FROM wishes ORDER BY at DESC"),
     ]);
     return reply(200, { rsvps: rsvps.results, wishes: wishes.results });
+  }
+
+  // Everyone may see the lanterns: first names of the guests who chose to float one, nothing else.
+  if (pathname === "/api/lanterns" && request.method === "GET") {
+    const rows = await db
+      .prepare("SELECT name FROM rsvps WHERE coming = 1 AND lantern = 1 ORDER BY at DESC LIMIT 300")
+      .all<{ name: string }>();
+    return reply(200, { names: rows.results.map((r) => firstName(r.name)).filter(Boolean) });
   }
 
   const m = /^\/api\/(rsvps|wishes)\/([0-9a-f]{32})$/.exec(pathname);
@@ -75,9 +95,9 @@ export async function weddingApi(request: Request, db: D1Database | undefined): 
     if (coming ? guests < 1 || guests > 10 : guests !== 0) return reply(400);
     await db
       .prepare(
-        "INSERT INTO rsvps (id, name, coming, guests, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, coming = excluded.coming, guests = excluded.guests, at = excluded.at",
+        "INSERT INTO rsvps (id, name, coming, guests, lantern, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, coming = excluded.coming, guests = excluded.guests, lantern = excluded.lantern, at = excluded.at",
       )
-      .bind(id, name, coming, guests, Date.now())
+      .bind(id, name, coming, guests, coming && body.lantern === true ? 1 : 0, Date.now())
       .run();
   } else {
     const words = text(body.text, 2, 600);

@@ -2,7 +2,7 @@
 Both share one frame. A night print: wine, rose and champagne gold."""
 import math, random, sys
 R=random.Random(11); o=[]; W,H,Y=2400,620,330
-O='#26060f'; G='#e9c58b'; B='#4d1226'
+O='#071025'; G='#e9cb8b'; B='#13244c'
 o.append(f'<path d="M1099.6 {Y}A118 118 0 1 1 1300.4 {Y}Z" fill="{G}"/>')  # the moon, down to the horizon
 # far bank and its palms
 d=f'M0 {Y}'; x=0
@@ -32,7 +32,7 @@ o.append(f'<g fill="{O}"><path d="M640 {Y+44}q100 22 214-6q-14 34-44 38h-122q-34
  f'<path d="M700 {Y+14}Q772 {Y-60} 842 {Y-190}M752 {Y+9}Q806 {Y-46} 855 {Y-120}M804 {Y+12}Q838 {Y-20} 858 {Y-56}" stroke="{O}" stroke-width="1.2" fill="none" opacity=".55"/>'
  f'<path d="M656 {Y+27}L842 {Y-244}" stroke="{O}" stroke-width="4.5" stroke-linecap="round"/>')
 for x,y,l in [(858,46,46),(872,56,70),(850,66,40),(916,49,34),(906,67,56),(960,58,30)]:
-    o.append(f'<path d="M{x} {Y+y}h{l}" stroke="#f7e0da" stroke-width="2.6" stroke-linecap="round" opacity="{.75-(x-850)/220:.2f}"/>')
+    o.append(f'<path d="M{x} {Y+y}h{l}" stroke="#e9ecf2" stroke-width="2.6" stroke-linecap="round" opacity="{.75-(x-850)/220:.2f}"/>')
 o.append('</g>')
 boat=o; o=scene
 # papyrus on both banks

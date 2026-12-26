@@ -40,8 +40,213 @@
       music.hidden = false
       $('env').inert = true
       show.start()
+      river.start()
+      setTimeout(() => { $('tap').style.opacity = 0 }, 14000)
     }, calm ? 50 : 2300)
   }, { once: true })
+
+  // --- the lanterns: every guest who is coming floats one on the Nile
+  const firstName = (full) => { // the same rule as server/wedding-api.ts
+    const words = full.replace(/[^\p{L}\p{M}\s./]/gu, ' ').split(/[\s/]+/).filter((w) => w && !w.endsWith('.') && w.length > 1)
+    while (words.length > 1 && /^(دكتور|دكتوره|دكتورة|مهندس|مهندسة|استاذ|أستاذ|أستاذة|الحاج|الحاجة|حاج|مدام|مستر|مس|dr|mr|mrs|eng)$/i.test(words[0])) words.shift()
+    const first = words[0] ?? ''
+    const name = /^(عبد|أبو|ابو|أم|ام)$/.test(first) && words[1] ? `${first} ${words[1]}` : first
+    return name.length <= 16 ? name : ''
+  }
+  const river = (() => {
+    const cv = $('river'), c = cv.getContext('2d'), hero = $('hero')
+    const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    const COUPLE = ['محمد', 'خلود']
+    const SCALE = [0.8, 0.96, 1.12]
+    let w = 0, h = 0, k = 1, on = false, clock = 0, names = [], mine = '', turn = 0
+    let floats = [], lights = [], letters = null, gatherAt = 0
+    const sprites = new Map()
+
+    const glow = (() => {
+      const s = document.createElement('canvas'); s.width = s.height = 128
+      const x = s.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64)
+      g.addColorStop(0, 'rgba(255,214,130,.85)'); g.addColorStop(0.35, 'rgba(255,186,84,.32)'); g.addColorStop(1, 'rgba(255,170,60,0)')
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128)
+      return s
+    })()
+    // One paper lantern with a name, drawn once and reused.
+    function sprite(name, own) {
+      const id = name + own
+      if (sprites.has(id)) return sprites.get(id)
+      const s = document.createElement('canvas'), x = s.getContext('2d'), font = '700 17px Amiri, serif'
+      x.font = font
+      const bw = Math.max(46, x.measureText(name).width + 20), sw = bw + 8, sh = 40
+      s.width = sw * 3; s.height = sh * 3; x.scale(3, 3)
+      const g = x.createLinearGradient(0, 0, 0, 32)
+      g.addColorStop(0, own ? '#fff3cf' : '#ffe2a0'); g.addColorStop(0.65, own ? '#ffd977' : '#f9b953'); g.addColorStop(1, '#e98f35')
+      x.fillStyle = g
+      x.beginPath(); x.moveTo(7, 2); x.lineTo(sw - 7, 2); x.lineTo(sw - 3, 31); x.lineTo(3, 31); x.closePath(); x.fill()
+      x.strokeStyle = own ? '#fffaf0' : 'rgba(122,72,20,.55)'; x.lineWidth = own ? 1.6 : 1; x.stroke()
+      x.fillStyle = '#5a3512'; x.beginPath(); x.moveTo(0, 31); x.lineTo(sw, 31); x.lineTo(sw - 8, 37); x.lineTo(8, 37); x.closePath(); x.fill()
+      x.font = font; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#3a1e06'
+      x.fillText(name, sw / 2, 17)
+      const made = { s, w: sw, h: sh }
+      sprites.set(id, made)
+      return made
+    }
+    const horizon = () => $('nile').offsetTop + $('nile').offsetHeight * 0.532
+    const laneY = (l) => horizon() + (h - horizon()) * [0.2, 0.39, 0.6][l]
+    const pool = () => [...(mine ? [{ name: mine, own: true }] : []), ...COUPLE.map((name) => ({ name, own: false })), ...names.map((name) => ({ name, own: false }))]
+    // The lanterns take turns, so that with hundreds of guests every name still passes by.
+    function next(lane, x) {
+      const all = pool()
+      // skip names already on the water while there are others waiting
+      for (let i = 0; i < all.length; i++) {
+        const p = all[turn++ % all.length]
+        if (floats.some((f) => f.name === p.name && f.own === p.own)) continue
+        const sp = sprite(p.name, p.own)
+        floats.push({ ...p, sp, lane, x: x ?? -sp.w, seed: Math.random() * 7, drop: 0 })
+        return true
+      }
+      return false
+    }
+    function fill() {
+      floats = []; turn = 0
+      // A few lanterns gather around the middle; many spread over the whole river.
+      const n = Math.min(pool().length, 3 * Math.max(1, Math.round(w / 210))), span = Math.min(0.92, 0.32 + 0.11 * n)
+      for (let i = 0; i < n; i++) next([1, 2, 0][i % 3], w * ((1 - span) / 2 + (span * (i + 0.5)) / n) - 28)
+    }
+    // Far away every guest is a small light, so the river brightens as the answers come in.
+    function farLights() {
+      lights = Array.from({ length: Math.min(160, names.length) }, (_, i) => ({ x: (i * 0.618034 + 0.07) % 1, y: (i * 0.37) % 1, s: i * 1.7 }))
+    }
+    function lantern(f, y, scale, alpha = 1) {
+      const { sp } = f, W = sp.w * scale, H = sp.h * scale
+      c.globalAlpha = alpha * (0.72 + 0.12 * Math.sin(clock * 2.3 + f.seed * 5))
+      c.globalCompositeOperation = 'lighter'
+      const r = W * (f.own ? 1.15 : 0.9)
+      c.drawImage(glow, f.x + W / 2 - r, y - H / 2 - r, r * 2, r * 2)
+      c.drawImage(glow, f.x + W * 0.1, y + 1, W * 0.8, H * 0.62) // its light on the water
+      c.globalCompositeOperation = 'source-over'
+      c.globalAlpha = alpha
+      c.save(); c.translate(f.x + W / 2, y); c.rotate(0.035 * Math.sin(clock * 1.1 + f.seed)); c.drawImage(sp.s, -W / 2, -H, W, H); c.restore()
+    }
+    // The points of the couple's names, where the big title stands.
+    function spell() {
+      // Word by word, from where the page really sets each one: a canvas spaces them differently.
+      const h1 = hero.querySelector('h1'), node = h1.firstChild, top = hero.getBoundingClientRect().top
+      const css = getComputedStyle(h1), s = document.createElement('canvas'), x = s.getContext('2d', { willReadFrequently: true })
+      const box = h1.getBoundingClientRect(), pad = parseFloat(css.fontSize) * 0.3, from = box.top - pad
+      s.width = w; s.height = Math.ceil(box.height + pad * 2)
+      x.font = `700 ${css.fontSize} Ruqaa, Amiri, serif`; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'
+      for (const word of node.data.split(' ')) {
+        const at = document.createRange(), i = node.data.indexOf(word)
+        at.setStart(node, i); at.setEnd(node, i + word.length)
+        const r = at.getBoundingClientRect(), m = x.measureText(word), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent
+        x.fillText(word, r.left + r.width / 2, r.top - from + (r.height - asc - desc) / 2 + asc)
+      }
+      const d = x.getImageData(0, 0, s.width, s.height).data, gap = Math.max(2.3, parseFloat(css.fontSize) / 32), out = []
+      for (let py = 0; py < s.height; py += gap) for (let px = 0; px < s.width; px += gap) {
+        if (d[(Math.floor(py) * s.width + Math.floor(px)) * 4 + 3] > 120) out.push([px, py + from - top])
+      }
+      return out.map(([px, py], i) => ({ halo: i % 3 === 0, tx: px, ty: py, x: Math.random() * w, y: laneY(0) + Math.random() * (h - laneY(0)) * 0.7, wait: 1 + Math.random() * 3, s: Math.random() * 7, r: gap }))
+    }
+    function draw(dt) {
+      clock += dt
+      c.clearRect(0, 0, w, h)
+      c.globalCompositeOperation = 'lighter'
+      const hy = horizon()
+      for (const l of lights) {
+        const r = 5 + l.y * 4
+        c.globalAlpha = 0.6 + 0.3 * Math.sin(clock * 1.6 + l.s)
+        c.drawImage(glow, ((l.x * w + clock * 1.2) % w) - r, hy + 3 + l.y * (h - hy) * 0.1 - r, r * 2, r * 2)
+        c.fillStyle = '#ffe9b8'; c.fillRect(((l.x * w + clock * 1.2) % w) - 0.9, hy + 2 + l.y * (h - hy) * 0.1, 1.8, 2)
+      }
+      if (letters) {
+        const t = clock - gatherAt, lit = t > 8.6
+        if (lit) hero.classList.add('lit') // everyone has arrived: the names light up whole
+        for (const f of floats) { // the named lanterns lift off the river
+          const up = Math.max(0, t - f.seed * 0.35), rise = up * up * 9 + up * 14
+          const y = laneY(f.lane) - rise
+          if (y > -60) lantern(f, y, SCALE[f.lane], Math.min(1, Math.max(0, (y + 40) / 200)))
+        }
+        c.globalCompositeOperation = 'lighter'
+        for (const p of letters) {
+          const q = Math.min(1, Math.max(0, (t - p.wait) / 4.5)), e = q * q * (3 - 2 * q)
+          const x = p.x + (p.tx - p.x) * e + Math.sin(clock * 1.4 + p.s) * 26 * (1 - e) * (q > 0 ? 1 : 0.2), y = p.y + (p.ty - p.y) * e
+          const r = p.r * (3.4 - 1.2 * e)
+          c.globalAlpha = 0.55 + 0.2 * Math.sin(clock * 3 + p.s)
+          if (p.halo) c.drawImage(glow, x - r, y - r, r * 2, r * 2)
+          c.globalAlpha = lit ? 0.25 + 0.4 * Math.max(0, Math.sin(clock * 2.2 + p.s * 3)) : 0.9; c.fillStyle = '#ffe6ad'
+          c.beginPath(); c.arc(x, y, p.r * 0.36, 0, 7); c.fill()
+        }
+        c.globalAlpha = 1
+        return
+      }
+      for (const lane of [0, 1, 2]) {
+        const sc = SCALE[lane], speed = [6, 8, 10.5][lane], y = laneY(lane)
+        let first = Infinity
+        for (const f of floats) if (f.lane === lane) {
+          f.drop = Math.max(0, f.drop - dt)
+          if (!f.drop) f.x += speed * dt
+          first = Math.min(first, f.x)
+          const fall = f.drop > 0 ? (f.drop / 1.8) ** 2 * h * 0.5 : 0
+          lantern(f, y + Math.sin(clock * 1.3 + f.seed) * 1.8 - fall, sc * (f.own ? 1.12 : 1))
+        }
+        if (first > Math.max(60, w * 0.16)) next(lane)
+      }
+      floats = floats.filter((f) => f.x < w + 10)
+      c.globalAlpha = 1
+    }
+    function size() {
+      k = Math.min(2, devicePixelRatio || 1)
+      const was = w
+      w = hero.clientWidth; h = hero.clientHeight
+      cv.width = w * k; cv.height = h * k
+      c.setTransform(k, 0, 0, k, 0, 0)
+      if (on && was !== w) { if (letters) letters = spell(); else fill() }
+      if (on && calm.matches) draw(0)
+    }
+    async function load() {
+      if (PREVIEW) return
+      try {
+        const r = await fetch('/api/lanterns')
+        if (!r.ok) return
+        const got = (await r.json()).names, i = mine ? got.indexOf(mine) : -1
+        if (i >= 0) got.splice(i, 1) // the guest's own lantern is drawn apart
+        const fresh = got.length && !names.length
+        names = got
+        farLights()
+        if (fresh && !letters) fill()
+        if (calm.matches) draw(0)
+      } catch { /* the couple's two lanterns still float */ }
+    }
+    function gather() {
+      if (letters || !on) return
+      document.fonts.ready.then(() => {
+        letters = spell()
+        gatherAt = calm.matches ? clock - 60 : clock
+        hero.classList.add('gather')
+        if (calm.matches) draw(0)
+      })
+    }
+    return {
+      draw, gather,
+      start() {
+        on = true
+        const a = store.get('answer')
+        mine = a?.coming === 'yes' && a.lantern ? firstName(a.name) : ''
+        size(); fill(); load()
+        new ResizeObserver(size).observe(hero)
+        setInterval(() => document.hidden || load(), 30000)
+        if (Date.now() >= START || location.hash === '#finale') setTimeout(() => { gather(); show.party() }, 1500)
+      },
+      setMine(name) { mine = name; if (on && !letters) { fill(); if (calm.matches) draw(0) } },
+      // The guest's own lantern comes down from the sky onto the middle of the river.
+      launch() {
+        if (!mine || letters) return
+        floats = floats.filter((f) => !f.own && (f.lane !== 1 || f.x + f.sp.w < w * 0.18 || f.x > w * 0.72))
+        const sp = sprite(mine, true)
+        floats.push({ name: mine, own: true, sp, lane: 1, x: w / 2 - sp.w * 0.54, seed: 1, drop: calm.matches ? 0 : 3.2 })
+        if (calm.matches) draw(0)
+      },
+    }
+  })()
 
   // --- fireworks: every one opens on a romantic word
   const show = (() => {
@@ -50,7 +255,7 @@
     const FONT = 'Ruqaa, Amiri, serif'
     const sky = $('sky'), c = sky.getContext('2d'), hero = $('hero')
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
-    let w = 0, h = 0, on = false, visible = true, frame = 0, last = 0, next = 0, n = 0, shells = []
+    let w = 0, h = 0, on = false, visible = true, frame = 0, last = 0, next = 0, every = 2.3, n = 0, shells = []
 
     // The open sky: under the date, over the water. Wide screens use the sides of the sail.
     function spot() {
@@ -128,7 +333,7 @@
     function step(now) {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now; next -= dt
-      if (next <= 0) { launch(); next = 2.3 }
+      if (next <= 0) { launch(); next = every }
       c.clearRect(0, 0, w, h)
       shells.forEach((s, i) => {
         s.t += dt
@@ -139,6 +344,7 @@
       })
       c.globalAlpha = 1
       shells = shells.filter((s) => s.t < LIFE)
+      river.draw(dt)
       frame = requestAnimationFrame(step)
     }
     function sync() {
@@ -154,10 +360,10 @@
     sky.addEventListener('click', (e) => {
       const r = Math.min(w * 0.3, 150)
       launch({ x: Math.min(w - r * 0.9, Math.max(r * 0.9, e.offsetX)), y: Math.max(r * 0.7, e.offsetY), r })
-      next = 2.3
+      next = every
       if (calm.matches) still()
     })
-    return { start() { on = true; size(); sync() } }
+    return { start() { on = true; size(); sync() }, party() { every = 1 } }
   })()
 
   // --- countdown
@@ -167,6 +373,7 @@
     if (!left) {
       $('count-title').textContent = now < END ? 'الفرح بدأ، مستنيينكم' : 'شكرًا لكل اللي فرحوا معانا'
       $('clock').hidden = true
+      river.gather(); show.party()
       if (now >= END) { $('rsvp').hidden = true; clearInterval(timer) }
       return
     }
@@ -217,7 +424,7 @@
   const setGuests = (n) => { guests = Math.min(MAX_GUESTS, Math.max(1, n)); drawGuests() }
   $('g-more').addEventListener('click', () => setGuests(guests + 1))
   $('g-less').addEventListener('click', () => setGuests(guests - 1))
-  const toggle = () => { $('guests').hidden = $('r-no').checked }
+  const toggle = () => { $('guests').hidden = $('float').hidden = $('r-no').checked }
   $('r-yes').addEventListener('change', toggle)
   $('r-no').addEventListener('change', toggle)
 
@@ -226,6 +433,7 @@
     $('rsvp-big').textContent = yes ? 'مستنيينكم' : 'هتوحشونا'
     $('rsvp-small').textContent = PREVIEW ? NOT_SAVED
       : yes ? `سجلنا حضورك يا ${a.name}، وعدد الأفراد ${ar(a.guests)}.` : `وصلنا اعتذارك يا ${a.name}. شكرًا إنك بلّغتنا.`
+    $('see').hidden = !(yes && a.lantern && firstName(a.name))
     $('rsvp-form').hidden = true
     $('rsvp-done').hidden = false
   }
@@ -233,14 +441,20 @@
     const name = $('r-name').value.trim()
     if (name.length < 2) return need($('r-name'), $('r-err'), 'اكتب اسمك الأول.')
     const coming = $('r-no').checked ? 'no' : 'yes'
-    const answer = { name, coming, guests: coming === 'yes' ? guests : 0 }
+    const answer = { name, coming, guests: coming === 'yes' ? guests : 0, lantern: coming === 'yes' && $('r-lantern').checked }
     const id = store.get('id') ?? newId()
     store.set('id', id) // before sending, so a retry replaces the answer instead of doubling it
     await save('rsvps/' + id, answer)
     if (!PREVIEW) store.set('answer', answer)
     if (!$('w-name').value) $('w-name').value = name
+    river.setMine(answer.lantern ? firstName(name) : '')
     showAnswer(answer)
     $('rsvp-done').focus()
+  })
+  $('see').addEventListener('click', () => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    $('hero').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
+    setTimeout(river.launch, calm ? 0 : 700)
   })
   $('rsvp-edit').addEventListener('click', () => {
     $('rsvp-done').hidden = true
@@ -252,6 +466,7 @@
     $('r-name').value = $('w-name').value = before.name
     $(before.coming === 'yes' ? 'r-yes' : 'r-no').checked = true
     setGuests(before.guests || 1)
+    $('r-lantern').checked = before.coming === 'no' || !!before.lantern
     showAnswer(before)
   }
   toggle()
