@@ -117,9 +117,17 @@ async function start(){
    stream=proc.stdin;
    await p.evaluate(async([a,end,fps,port])=>{
     const canvas=document.querySelector('#c');
-    let sent; for(let i=a;i<end;i++){
+    // Reuse a JPEG only while both camera and every overlay are at rest.
+    let sent,b; for(let i=a;i<end;i++){
+     const t=i/fps;
+     const changing=window.stageTime && (stageTime(t,__CFG.slug)!==stageTime(t-1/fps,__CFG.slug) ||
+       __CFG.events.some(e=>t>=e.t0-.08 && t<=(e.t1??42)+.1 &&
+         (['ring','cta','icon','span'].includes(e.k)||t>=e.t1-.5||
+          t<=e.t0+(e.count?(e.cdur??1.2)+.3:e.sub?1.18:.62))));
+     if(!b||!window.stageTime||changing){
      paint(i/fps);
-     const b=await new Promise(done=>canvas.toBlob(done,'image/jpeg',.95));
+     b=await new Promise(done=>canvas.toBlob(done,'image/jpeg',.95));
+     }
      if(sent&&!(await sent).ok)throw Error('capture');sent=fetch('http://127.0.0.1:'+port+'/frame',{method:'POST',body:b.slice(0,b.size,'')});
 
      if((i+1)%60===0||i===9)console.log('captured '+(i+1));
