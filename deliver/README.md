@@ -26,3 +26,4 @@
 | [09 · الفضاء بيبدأ فين؟](geo-sky-1.mp4?raw=true) | 0:44 | [الغلاف](geo-sky-1.jpg) · [المشاهد](geo-sky-1-check.jpg) | [المؤثرات](sfx/geo-sky-1.m4a?raw=true) |
 | [10 · الشمس قد الأرض كام مرة؟](geo-sun-1.mp4?raw=true) | 0:44 | [الغلاف](geo-sun-1.jpg) · [المشاهد](geo-sun-1-check.jpg) | [المؤثرات](sfx/geo-sun-1.m4a?raw=true) |
 | [11 · النيل أطول من نص قطر الأرض](geo-nile-2.mp4?raw=true) | 0:44 | [الغلاف](geo-nile-2.jpg) · [المشاهد](geo-nile-2-check.jpg) | [المؤثرات](sfx/geo-nile-2.m4a?raw=true) |
+| [12 · الصحراء الكبرى قد إيه؟](geo-sahara-1.mp4?raw=true) | 0:44 | [الغلاف](geo-sahara-1.jpg) · [المشاهد](geo-sahara-1-check.jpg) | [المؤثرات](sfx/geo-sahara-1.m4a?raw=true) |
