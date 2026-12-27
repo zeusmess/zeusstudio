@@ -1,0 +1,199 @@
+{
+  "episode": 10,
+  "title": "جوابات من غير إمضا",
+  "hook": "في الحارة دي…|حتى الجواب عليه إيجار!",
+  "moral": "اللي بيسأل على الكل|محتاج حد يسأل عليه.",
+  "question": "هتسيب جواب لمين؟",
+  "next": "شعرة معاوية",
+  "duration": 76.0,
+  "shots": [
+    {
+      "t": 0.0,
+      "bg": "night",
+      "cast": [],
+      "action": "gate",
+      "sfx": "street"
+    },
+    {
+      "t": 3.0,
+      "bg": "night",
+      "cast": [],
+      "action": "letters",
+      "sfx": "paper"
+    },
+    {
+      "t": 6.0,
+      "bg": "pharmacy",
+      "cast": [
+        "w:neutral"
+      ],
+      "action": "write",
+      "sfx": "pen"
+    },
+    {
+      "t": 10.0,
+      "bg": "day",
+      "cast": [
+        "b:angry",
+        "n:neutral"
+      ],
+      "action": "tax",
+      "sfx": "coins",
+      "who": "b",
+      "line": "مين اللي بيزقّ جوابات من تحت بيبان عمارة البركة؟",
+      "fid": "01"
+    },
+    {
+      "t": 15.0,
+      "bg": "day",
+      "cast": [
+        "n:smile"
+      ],
+      "action": "tax",
+      "sfx": "blip",
+      "who": "n",
+      "line": "خير يا عم برعي؟ هوّ الورق مأجّر عندك؟",
+      "fid": "02"
+    },
+    {
+      "t": 19.0,
+      "bg": "day",
+      "cast": [
+        "b:angry"
+      ],
+      "action": "tax",
+      "sfx": "paper",
+      "who": "b",
+      "line": "بيستعمل السلم! لازم يدفع.",
+      "fid": "03"
+    },
+    {
+      "t": 23.0,
+      "bg": "cafe",
+      "cast": [
+        "d:smile",
+        "b:neutral"
+      ],
+      "action": "letterOne",
+      "sfx": "cup",
+      "who": "d",
+      "line": "ده اللي كاتبلي «الشاي بيحلى بإيدك»؟",
+      "fid": "04"
+    },
+    {
+      "t": 28.0,
+      "bg": "shop",
+      "cast": [
+        "s:smile",
+        "b:neutral"
+      ],
+      "action": "letterTwo",
+      "sfx": "iron"
+    },
+    {
+      "t": 32.0,
+      "bg": "pharmacy",
+      "cast": [
+        "n:neutral",
+        "w:neutral"
+      ],
+      "action": "ink",
+      "sfx": "pen",
+      "who": "n",
+      "line": "نفس الخط… ونفس ريحة النعناع.",
+      "fid": "05"
+    },
+    {
+      "t": 36.0,
+      "bg": "pharmacy",
+      "cast": [
+        "w:smile"
+      ],
+      "action": "ink",
+      "sfx": "paper",
+      "who": "w",
+      "line": "طب خدي لستّك الدوا قبل ما تنسيه.",
+      "fid": "06"
+    },
+    {
+      "t": 40.0,
+      "bg": "pharmacy",
+      "cast": [
+        "n:smile"
+      ],
+      "action": "secret",
+      "sfx": "blip",
+      "who": "n",
+      "line": "حاضر يا دكتورة. ما شفتش حاجة!",
+      "fid": "07"
+    },
+    {
+      "t": 44.0,
+      "bg": "night",
+      "cast": [
+        "b:sad"
+      ],
+      "action": "stairs",
+      "sfx": "step",
+      "who": "b",
+      "line": "كل باب تحته جواب… إلا بابي.",
+      "fid": "08"
+    },
+    {
+      "t": 49.0,
+      "bg": "room",
+      "cast": [],
+      "action": "slide",
+      "sfx": "paper"
+    },
+    {
+      "t": 53.0,
+      "bg": "room",
+      "cast": [
+        "b:neutral"
+      ],
+      "action": "open",
+      "sfx": "paper",
+      "who": "b",
+      "line": "حتى إنت… ليك حد بيسأل عليك.",
+      "fid": "09"
+    },
+    {
+      "t": 58.0,
+      "bg": "room",
+      "cast": [
+        "b:cry"
+      ],
+      "action": "reply",
+      "sfx": "pen",
+      "who": "b",
+      "line": "الردّ بيتبعت فين طيب؟",
+      "fid": "10"
+    },
+    {
+      "t": 63.0,
+      "bg": "room",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "under",
+      "sfx": "paper"
+    },
+    {
+      "t": 68.0,
+      "bg": "end",
+      "cast": [],
+      "action": "end",
+      "sfx": "ding"
+    },
+    {
+      "t": 73.0,
+      "bg": "end",
+      "cast": [
+        "b:shock"
+      ],
+      "action": "teaser",
+      "sfx": "blip"
+    }
+  ]
+}

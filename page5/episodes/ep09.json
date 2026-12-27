@@ -1,0 +1,198 @@
+{
+  "episode": 9,
+  "title": "الرقم الغلط",
+  "hook": "كل ليلة الساعة ١٢…|نفس النمرة الغلط",
+  "moral": "ساعات «ألو» واحدة|بتسكّت شقة بحالها.",
+  "question": "مين هتتصل بيه الليلة؟",
+  "next": "جوابات من غير إمضا",
+  "duration": 73.0,
+  "shots": [
+    {
+      "t": 0.0,
+      "bg": "night",
+      "cast": [],
+      "action": "gate",
+      "sfx": "street"
+    },
+    {
+      "t": 3.0,
+      "bg": "room",
+      "cast": [
+        "b:neutral"
+      ],
+      "action": "dial",
+      "sfx": "dial",
+      "who": "b",
+      "line": "ألو… ورشة عم سيّد؟",
+      "fid": "01"
+    },
+    {
+      "t": 7.0,
+      "bg": "room",
+      "cast": [],
+      "action": "hidden",
+      "sfx": "ring",
+      "who": "y",
+      "line": "لأ يا حاج، النمرة غلط.",
+      "fid": "02"
+    },
+    {
+      "t": 10.0,
+      "bg": "room",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "call",
+      "sfx": "phone",
+      "who": "b",
+      "line": "معلش يا ابني، آسف ع الإزعاج.",
+      "fid": "03"
+    },
+    {
+      "t": 14.0,
+      "bg": "room",
+      "cast": [],
+      "action": "nights",
+      "sfx": "tick"
+    },
+    {
+      "t": 18.0,
+      "bg": "room",
+      "cast": [
+        "b:sad"
+      ],
+      "action": "dial",
+      "sfx": "dial",
+      "who": "b",
+      "line": "ألو… ورشة عم سيّد؟",
+      "fid": "04"
+    },
+    {
+      "t": 22.0,
+      "bg": "room",
+      "cast": [],
+      "action": "hidden",
+      "sfx": "ring",
+      "who": "y",
+      "line": "غلط يا حاج. إنت اتعشّيت؟",
+      "fid": "05"
+    },
+    {
+      "t": 26.0,
+      "bg": "room",
+      "cast": [
+        "b:shock"
+      ],
+      "action": "call",
+      "sfx": "phone",
+      "who": "b",
+      "line": "إنت بتسألني أنا؟",
+      "fid": "06"
+    },
+    {
+      "t": 29.0,
+      "bg": "room",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "dinner",
+      "sfx": "cup",
+      "who": "b",
+      "line": "أكلت لقمتين… إنت عامل إيه يا ابني؟",
+      "fid": "07"
+    },
+    {
+      "t": 34.0,
+      "bg": "room",
+      "cast": [],
+      "action": "noCall",
+      "sfx": "tick"
+    },
+    {
+      "t": 38.0,
+      "bg": "room",
+      "cast": [
+        "b:sad"
+      ],
+      "action": "noCall",
+      "sfx": "wind",
+      "who": "b",
+      "line": "كفاية بقى يا برعي… الراجل زهق منّك.",
+      "fid": "08"
+    },
+    {
+      "t": 43.0,
+      "bg": "room",
+      "cast": [
+        "b:shock"
+      ],
+      "action": "incoming",
+      "sfx": "ring"
+    },
+    {
+      "t": 46.0,
+      "bg": "room",
+      "cast": [
+        "y:smile"
+      ],
+      "action": "saved",
+      "sfx": "phone",
+      "who": "y",
+      "line": "ألو… ورشة عم سيّد؟",
+      "fid": "09"
+    },
+    {
+      "t": 50.0,
+      "bg": "room",
+      "cast": [
+        "b:cry"
+      ],
+      "action": "call",
+      "sfx": "cloth",
+      "who": "b",
+      "line": "يوسف؟ إنت عارف من إمتى؟",
+      "fid": "10"
+    },
+    {
+      "t": 54.0,
+      "bg": "room",
+      "cast": [
+        "y:neutral"
+      ],
+      "action": "saved",
+      "sfx": "phone",
+      "who": "y",
+      "line": "من أول مرّة. هوّ فيه حد غيرك بيقولّي يا ابني؟",
+      "fid": "11"
+    },
+    {
+      "t": 60.0,
+      "bg": "room",
+      "cast": [
+        "y:smile",
+        "b:smile"
+      ],
+      "action": "split",
+      "sfx": "cup",
+      "who": "y",
+      "line": "ها يا حاج… هنتعشّى إيه النهارده؟",
+      "fid": "12"
+    },
+    {
+      "t": 65.0,
+      "bg": "end",
+      "cast": [],
+      "action": "end",
+      "sfx": "ding"
+    },
+    {
+      "t": 70.0,
+      "bg": "end",
+      "cast": [
+        "w:neutral"
+      ],
+      "action": "teaser",
+      "sfx": "blip"
+    }
+  ]
+}

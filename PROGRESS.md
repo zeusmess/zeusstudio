@@ -1,23 +1,29 @@
-# Stage 1 • waiting for the owner's style approval
+# 5 + 5 • production
 
-Scope on claude/happy-rubin-sny8h7 follows ASTRA_START.md. No new episode, script, voice, video or publishing work started.
+The owner explicitly requested all ten after the style test, with effects only. No speech or music. They will add VO themselves. Don't publish, schedule, or generate more episodes. The five Hara timelines are in page5/episodes/ep06.json through ep10.json. Geo source JSONs and the existing series renderers stay untouched. Stage 1 references are deliver/hara-ep05.jpg and deliver/geo-planets.jpg.
 
-- deliver/hara-ep05.jpg — existing ٧ دقايق frame 412 at 30 fps (left), same pose, captions and handle with morning light, shadows and texture (right).
-- deliver/geo-planets.jpg — full two-panel Earth reference (left), planets-1 WebGL background at 20.25 s (right). The wide shot uses the existing 34 mm camera, ring tilt and object positions. The Earth reference is a different scene. No overlay changes. Only the single still is implemented.
-- Badge numbers in the five Geo JSON files match the batch. Confirm on-screen facts against the approved sources before scripts. No factual numbers on these Geo test frames.
+## Handoff
 
-## Reproduce from repo root
+- deliver/voice-guide.md has 83 timed recording cues. The VO timing and mouth movement are estimates until the owner records them. Episode 08 of Hara is dialogue-free.
+- deliver/captions.md contains suggested social copy. No post was sent.
+- Masters in deliver/ are 1080×1920 H.264, 30 fps, animation on twos, stereo AAC at 48 kHz. SFX target about −18 LUFS before VO for headroom. Each has a cover and a -check.jpg sheet with a reference frame first (Hara ep05 or browser Earth).
+- Hara 06–10 and Geo 7 planets-1, 9 sky-1, 10 sun-1, 11 nile-2, 12 sahara-1 only. Check deliver/ for completed masters.
 
-Run bash cloud_setup.sh. Use a Playwright Chromium with SwiftShader. If the dependency install needs root, use an existing Chromium via CHROMIUM_PATH. Here the setup's browser install failed, so the test used the Chromium binary from @sparticuz/chromium extracted outside the repo with executablePath(). Playwright was available in the environment. No Blender.
+## Resume production
+
+Pull before resuming. Run bash cloud_setup.sh. The environment here could not install Playwright system dependencies. A local Playwright-compatible Chromium with SwiftShader was used. No Blender. From the project root, use an absolute cache path outside the tracked files. Set CHROMIUM_PATH to the path printed by the Chromium package if using the fallback below.
 
 ```sh
-page5/.venv/bin/python -B page5/tools/craft2.py
-page5/.venv/bin/python -B geo-videos/web3d/compare.py
+export WORK="$PWD/.studio" OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+mkdir -p "$WORK"
+npm install --prefix "$WORK" --no-audit --no-fund @napi-rs/canvas @sparticuz/chromium playwright
+export NODE_PATH="$WORK/node_modules:$NODE_PATH"
+export CHROMIUM_PATH=$(cd "$WORK" && TMPDIR="$WORK" node --input-type=module -e "import c from '@sparticuz/chromium';console.log(await c.executablePath())")
+page5/.venv/bin/python page5/tools/cast_assets.py
+page5/.venv/bin/python page5/tools/prepare.py
+python3 geo-videos/web3d/batch/guide.py
+bash geo-videos/web3d/batch/queue.sh ep06 ep07 ep08 ep09 ep10
+bash geo-videos/web3d/batch/queue.sh planets-1 sky-1 sun-1 nile-2 sahara-1
 ```
 
-## After approval only
-
-Pull latest changes. Stage 2 is scripts and voice-file lists only, then stop again. Keep Geo overlays and scripts. No other batch.
-
-- حارة 8 بت • 06 الدعوة، 07 إيجار الشمس، 08 أسبوع مع كهرمان (صامتة)، 09 الرقم الغلط، 10 جوابات من غير إمضا
-- Geo عربي • 7 planets-1، 9 sky-1، 10 sun-1، 11 nile-2، 12 sahara-1
+Completed 10-second chunks are reused within WORK. Use a fresh directory to rebuild changed scenes. Never commit the cache, raw frames, keys, or dependencies. Render production audio from foley.py for Hara and sfx.py in effects-only mode for Geo. Sky's aircraft, buildings and ISS illustrate heights and use exaggerated widths for phone readability. Camera holds and reframing in beats.js keep the original overlay clock. The next Hara title on the teaser is provisional.

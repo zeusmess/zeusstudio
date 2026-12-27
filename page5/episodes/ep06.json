@@ -1,0 +1,211 @@
+{
+  "episode": 6,
+  "title": "الدعوة",
+  "hook": "عشرين سنة بيدعي…|ونفسي أعرف بيقول إيه",
+  "moral": "ساعات اللي بتسندُه|هو اللي شايل همّك.",
+  "question": "مين بيدعيلك من غير ما تعرف؟",
+  "next": "إيجار الشمس",
+  "duration": 73.0,
+  "shots": [
+    {
+      "t": 0.0,
+      "bg": "night",
+      "cast": [],
+      "action": "gate",
+      "sfx": "street"
+    },
+    {
+      "t": 3.0,
+      "bg": "cafe",
+      "cast": [
+        "d:neutral"
+      ],
+      "action": "prayer",
+      "sfx": "cup"
+    },
+    {
+      "t": 7.0,
+      "bg": "cafe",
+      "cast": [
+        "y:neutral",
+        "d:smile"
+      ],
+      "action": "tea",
+      "sfx": "step",
+      "who": "y",
+      "line": "كل يوم بعد ما نقفل، ترفع إيدك وتدعي.",
+      "fid": "01"
+    },
+    {
+      "t": 11.0,
+      "bg": "cafe",
+      "cast": [
+        "y:smile"
+      ],
+      "action": "steam",
+      "sfx": "cup",
+      "who": "y",
+      "line": "بقالي عشرين سنة بأمّن وراك يا عم دهشان.",
+      "fid": "02"
+    },
+    {
+      "t": 15.0,
+      "bg": "cafe",
+      "cast": [
+        "d:smile"
+      ],
+      "action": "tea",
+      "sfx": "cup",
+      "who": "d",
+      "line": "طب ما تسمع الدعوة الأول، يمكن بدعي عليك!",
+      "fid": "03"
+    },
+    {
+      "t": 19.0,
+      "bg": "cafe",
+      "cast": [
+        "y:smile",
+        "d:smile"
+      ],
+      "action": "tea",
+      "sfx": "blip",
+      "who": "y",
+      "line": "أكيد بتدعي إنك تشوف تاني.",
+      "fid": "04"
+    },
+    {
+      "t": 23.0,
+      "bg": "cafe",
+      "cast": [
+        "y:sad"
+      ],
+      "action": "steam",
+      "sfx": "wind",
+      "who": "y",
+      "line": "بس بزعل… كل ده ولسه الدعوة ما استجابتش؟",
+      "fid": "05"
+    },
+    {
+      "t": 28.0,
+      "bg": "cafe",
+      "cast": [
+        "d:neutral"
+      ],
+      "action": "keys",
+      "sfx": "keys",
+      "who": "d",
+      "line": "يوسف… فين مفتاح القهوة؟",
+      "fid": "06"
+    },
+    {
+      "t": 31.0,
+      "bg": "cafe",
+      "cast": [
+        "y:neutral",
+        "d:neutral"
+      ],
+      "action": "keys",
+      "sfx": "keys",
+      "who": "y",
+      "line": "أنا معلّقهولك جنب الباب، زي كل يوم.",
+      "fid": "07"
+    },
+    {
+      "t": 35.0,
+      "bg": "cafe",
+      "cast": [],
+      "action": "thread",
+      "sfx": "keys"
+    },
+    {
+      "t": 38.0,
+      "bg": "cafe",
+      "cast": [
+        "d:smile"
+      ],
+      "action": "thread",
+      "sfx": "cloth",
+      "who": "d",
+      "line": "والخيط اللي ربطته فيه عشان ألاقيه بإيدي؟",
+      "fid": "08"
+    },
+    {
+      "t": 43.0,
+      "bg": "cafe",
+      "cast": [
+        "y:sad"
+      ],
+      "action": "thread",
+      "sfx": "cloth",
+      "who": "y",
+      "line": "ده حتّة خيط يا عم دهشان.",
+      "fid": "09"
+    },
+    {
+      "t": 46.0,
+      "bg": "cafe",
+      "cast": [
+        "d:sad"
+      ],
+      "action": "prayer",
+      "sfx": "wind",
+      "who": "d",
+      "line": "أنا عمري ما دعيت أشوف يا يوسف.",
+      "fid": "10"
+    },
+    {
+      "t": 51.0,
+      "bg": "cafe",
+      "cast": [
+        "d:neutral"
+      ],
+      "action": "prayer",
+      "sfx": "wind",
+      "who": "d",
+      "line": "كنت بدعي إن اللي حواليا… ما يتعبوش منّي.",
+      "fid": "11"
+    },
+    {
+      "t": 57.0,
+      "bg": "cafe",
+      "cast": [
+        "y:cry",
+        "d:neutral"
+      ],
+      "action": "tea",
+      "sfx": "cup",
+      "who": "y",
+      "line": "طب ادعيلي أنا كمان.",
+      "fid": "12"
+    },
+    {
+      "t": 60.0,
+      "bg": "cafe",
+      "cast": [
+        "y:smile",
+        "d:smile"
+      ],
+      "action": "twoKeys",
+      "sfx": "keys",
+      "who": "y",
+      "line": "إنك تفضل تفتحلي القهوة كل يوم.",
+      "fid": "13"
+    },
+    {
+      "t": 65.0,
+      "bg": "end",
+      "cast": [],
+      "action": "end",
+      "sfx": "ding"
+    },
+    {
+      "t": 70.0,
+      "bg": "end",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "teaser",
+      "sfx": "blip"
+    }
+  ]
+}

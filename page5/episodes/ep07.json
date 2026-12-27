@@ -1,0 +1,205 @@
+{
+  "episode": 7,
+  "title": "إيجار الشمس",
+  "hook": "برعي حطّ عدّاد|للشمس!",
+  "moral": "فيه خير بيتعمل|من ورا الشيش.",
+  "question": "لو كنت مكان نوّارة، كنت هتصدّقه؟",
+  "next": "أسبوع مع كهرمان",
+  "duration": 74.0,
+  "shots": [
+    {
+      "t": 0.0,
+      "bg": "day",
+      "cast": [],
+      "action": "gate",
+      "sfx": "street"
+    },
+    {
+      "t": 3.0,
+      "bg": "dayroom",
+      "cast": [
+        "b:smile",
+        "n:shock"
+      ],
+      "action": "bill",
+      "sfx": "paper",
+      "who": "b",
+      "line": "بلّغي ستّك إن إيجار الشهر ده زاد.",
+      "fid": "01"
+    },
+    {
+      "t": 7.0,
+      "bg": "dayroom",
+      "cast": [
+        "n:angry"
+      ],
+      "action": "bill",
+      "sfx": "blip",
+      "who": "n",
+      "line": "ليه؟ هوّ إنت زوّدت أوضة وإحنا نايمين؟",
+      "fid": "02"
+    },
+    {
+      "t": 11.0,
+      "bg": "dayroom",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "meter",
+      "sfx": "coins",
+      "who": "b",
+      "line": "زوّدتلكوا شمس! والساعة بحسابها.",
+      "fid": "03"
+    },
+    {
+      "t": 15.0,
+      "bg": "dayroom",
+      "cast": [
+        "n:sad",
+        "b:neutral"
+      ],
+      "action": "window",
+      "sfx": "wind",
+      "who": "n",
+      "line": "شمس إيه؟ العمارة اللي قصادنا سدّاها بقالها سنين!",
+      "fid": "04"
+    },
+    {
+      "t": 20.0,
+      "bg": "dayroom",
+      "cast": [],
+      "action": "window",
+      "sfx": "wind"
+    },
+    {
+      "t": 23.0,
+      "bg": "dayroom",
+      "cast": [
+        "n:sad"
+      ],
+      "action": "emptyChair",
+      "sfx": "cloth",
+      "who": "n",
+      "line": "ستّي بتنقل الكرسي ورا الحتّة دي… لحد ما بتختفي.",
+      "fid": "05"
+    },
+    {
+      "t": 29.0,
+      "bg": "dayroom",
+      "cast": [
+        "b:neutral"
+      ],
+      "action": "meter",
+      "sfx": "tick",
+      "who": "b",
+      "line": "هيّ بتقعد هنا الساعة كام؟",
+      "fid": "06"
+    },
+    {
+      "t": 32.0,
+      "bg": "dayroom",
+      "cast": [
+        "n:angry"
+      ],
+      "action": "bill",
+      "sfx": "paper",
+      "who": "n",
+      "line": "تسعة. هتحاسبها على الكرسي كمان؟",
+      "fid": "07"
+    },
+    {
+      "t": 36.0,
+      "bg": "night",
+      "cast": [
+        "b:sad"
+      ],
+      "action": "deed",
+      "sfx": "paper"
+    },
+    {
+      "t": 40.0,
+      "bg": "day",
+      "cast": [],
+      "action": "sold",
+      "sfx": "hit"
+    },
+    {
+      "t": 44.0,
+      "bg": "dayroom",
+      "cast": [
+        "n:shock",
+        "b:smile"
+      ],
+      "action": "sunrise",
+      "sfx": "birds",
+      "who": "n",
+      "line": "الشمس غطّت الأوضة كلّها!",
+      "fid": "08"
+    },
+    {
+      "t": 48.0,
+      "bg": "dayroom",
+      "cast": [
+        "n:neutral"
+      ],
+      "action": "receipt",
+      "sfx": "paper",
+      "who": "n",
+      "line": "إنت اشتريت العمارة الفاضية عشان تهدّها؟",
+      "fid": "09"
+    },
+    {
+      "t": 53.0,
+      "bg": "dayroom",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "receipt",
+      "sfx": "coins",
+      "who": "b",
+      "line": "أهو بقى عندي أرض… وستّك عندها شمس.",
+      "fid": "10"
+    },
+    {
+      "t": 58.0,
+      "bg": "dayroom",
+      "cast": [
+        "n:smile",
+        "b:smile"
+      ],
+      "action": "sunChair",
+      "sfx": "birds",
+      "who": "n",
+      "line": "طب والحساب؟",
+      "fid": "11"
+    },
+    {
+      "t": 61.0,
+      "bg": "dayroom",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "sunChair",
+      "sfx": "cup",
+      "who": "b",
+      "line": "كوباية شاي… بس نشربها في الشمس.",
+      "fid": "12"
+    },
+    {
+      "t": 66.0,
+      "bg": "end",
+      "cast": [],
+      "action": "end",
+      "sfx": "ding"
+    },
+    {
+      "t": 71.0,
+      "bg": "end",
+      "cast": [
+        "cat"
+      ],
+      "action": "teaser",
+      "sfx": "blip"
+    }
+  ]
+}
