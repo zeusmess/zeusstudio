@@ -32,7 +32,7 @@ done
 
 Completed 10-second chunks are reused within WORK. Use a fresh directory to rebuild changed scenes. Never commit the cache, raw frames, keys, or dependencies. Render production audio from foley.py for Hara and sfx.py in effects-only mode for Geo. Sky's aircraft, buildings and ISS illustrate heights and use exaggerated widths for phone readability. Camera holds and reframing in beats.js keep the original overlay clock. The next Hara title on the teaser is provisional.
 
-## Current exports (5/10)
+## Current exports (6/10)
 
 Each listed file has a JPG cover and a comparison sheet. For exports over the connector limit, mobile.sh preserves the original in the untracked master directory before encoding a smaller copy at the same resolution. The separate editing masters are handed off privately. The exports already contain the effects. Add speech on a separate track, then check levels against the final mix target and adjust cue timing after recording.
 
@@ -43,5 +43,6 @@ Each listed file has a JPG cover and a comparison sheet. For exports over the co
 | [hara-08](deliver/hara-08.mp4) | 83 s | 11.58 MB | separate master |
 | [hara-09](deliver/hara-09.mp4) | 78 s | 10.63 MB | separate master |
 | [geo-planets-1](deliver/geo-planets-1.mp4) | 44 s | 7.58 MB | separate master |
+| [geo-sky-1](deliver/geo-sky-1.mp4) | 44 s | 8.36 MB | separate master |
 
-Remaining renders or checks include hara-10, geo-sky-1, geo-sun-1, geo-nile-2, geo-sahara-1.
+Remaining renders or checks include hara-10, geo-sun-1, geo-nile-2, geo-sahara-1.
