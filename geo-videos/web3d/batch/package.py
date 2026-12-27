@@ -7,8 +7,10 @@ slug=sys.argv[1]
 hara=slug.startswith('ep')
 name='hara-'+slug[2:] if hara else 'geo-'+slug
 dst=root/'deliver'
-src=dst/(name+'.mp4')
 d=Path(os.environ['WORK'])/slug
+src=dst/(name+'.mp4')
+if os.getenv('REVIEW_ORIGINAL') and (d.parent/'masters'/src.name).exists():
+    src=d.parent/'masters'/src.name
 data=json.loads(sp.check_output(['ffprobe','-v','error','-of','json','-show_streams','-show_format',src]))
 video,audio=data['streams']
 assert video['width']==1080 and video['height']==1920 and video['r_frame_rate']=='30/1' and video['codec_name']=='h264'
@@ -26,6 +28,9 @@ if hara:
 else:
     ref=Image.open(root/'geo-videos/web3d/compare_blender_left_web_right.jpg').crop((558,0,1098,960)).resize((216,384))
 times=([1.54,6.1,11,16,21,26,32,38,42,47,51,55,60,end-11.2,end-6.8,end-2] if hara else [1.6,5.8,7.2,9.8,11.3,14,16.8,19,21,23,26,28,31,35,37,40,42])
+if slug=='ep10':
+    # Sample inside the cuts, away from the brief amber transitions.
+    times=[1.55,4.2,8,11.5,16,21,25,30,34,38,42,46,55,65,70,74,79]
 board=Image.new('RGB',(6*220,3*388),'#100f22')
 board.paste(ref,(2,2))
 for i,t in enumerate(times,1):
