@@ -1,176 +1,246 @@
 {
-  "episode": 8,
-  "title": "أسبوع مع كهرمان",
-  "hook": "كل ليلة على باب…|إلا ليلة واحدة",
-  "moral": "أوقات كل اللي محتاجينه|حد يقعد جنبنا.",
-  "question": "كهرمان كانت هتبات عند مين النهارده؟",
-  "next": "الرقم الغلط",
-  "duration": 78.0,
-  "shots": [
-    {
-      "t": 0.0,
-      "bg": "night",
-      "cast": [],
-      "action": "gate",
-      "sfx": "street"
-    },
-    {
-      "t": 3.0,
-      "bg": "cafe",
-      "cast": [
-        "d:sad"
-      ],
-      "action": "sat",
-      "sfx": "cup"
-    },
-    {
-      "t": 8.0,
-      "bg": "cafe",
-      "cast": [
-        "d:smile"
-      ],
-      "action": "satNap",
-      "sfx": "purr"
-    },
-    {
-      "t": 12.0,
-      "bg": "shop",
-      "cast": [
-        "s:sad"
-      ],
-      "action": "sun",
-      "sfx": "iron"
-    },
-    {
-      "t": 16.0,
-      "bg": "shop",
-      "cast": [
-        "s:smile"
-      ],
-      "action": "sunNap",
-      "sfx": "purr"
-    },
-    {
-      "t": 20.0,
-      "bg": "pharmacy",
-      "cast": [
-        "w:sad"
-      ],
-      "action": "mon",
-      "sfx": "paper"
-    },
-    {
-      "t": 24.0,
-      "bg": "pharmacy",
-      "cast": [
-        "w:smile"
-      ],
-      "action": "monNap",
-      "sfx": "purr"
-    },
-    {
-      "t": 28.0,
-      "bg": "room",
-      "cast": [
-        "y:sad"
-      ],
-      "action": "tue",
-      "sfx": "tick"
-    },
-    {
-      "t": 32.0,
-      "bg": "room",
-      "cast": [
-        "y:smile"
-      ],
-      "action": "tueNap",
-      "sfx": "purr"
-    },
-    {
-      "t": 36.0,
-      "bg": "roof",
-      "cast": [
-        "n:sad"
-      ],
-      "action": "wed",
-      "sfx": "wind"
-    },
-    {
-      "t": 40.0,
-      "bg": "roof",
-      "cast": [
-        "n:smile"
-      ],
-      "action": "wedNap",
-      "sfx": "purr"
-    },
-    {
-      "t": 44.0,
-      "bg": "room",
-      "cast": [
-        "b:sad"
-      ],
-      "action": "thu",
-      "sfx": "coins"
-    },
-    {
-      "t": 48.0,
-      "bg": "room",
-      "cast": [
-        "b:smile"
-      ],
-      "action": "thuNap",
-      "sfx": "purr"
-    },
-    {
-      "t": 52.0,
-      "bg": "night",
-      "cast": [],
-      "action": "fri",
-      "sfx": "rain"
-    },
-    {
-      "t": 56.0,
-      "bg": "night",
-      "cast": [],
-      "action": "paw",
-      "sfx": "rain"
-    },
-    {
-      "t": 60.0,
-      "bg": "night",
-      "cast": [
-        "y:sad",
-        "n:sad"
-      ],
-      "action": "shelter",
-      "sfx": "cloth"
-    },
-    {
-      "t": 65.0,
-      "bg": "night",
-      "cast": [
-        "y:smile",
-        "n:smile"
-      ],
-      "action": "blanket",
-      "sfx": "purr"
-    },
-    {
-      "t": 70.0,
-      "bg": "end",
-      "cast": [],
-      "action": "end",
-      "sfx": "ding"
-    },
-    {
-      "t": 75.0,
-      "bg": "end",
-      "cast": [
-        "b:sad"
-      ],
-      "action": "teaser",
-      "sfx": "blip"
-    }
-  ]
+ "episode": 8,
+ "title": "أسبوع مع كهرمان",
+ "hook": "قطة الحارة…|بتعرف مين زعلان!",
+ "moral": "أوقات كل اللي محتاجينه|حد يقعد جنبنا.",
+ "question": "مين بيقعد جنبك وإنت زعلان؟",
+ "next": "الرقم الغلط",
+ "duration": 41.09,
+ "shots": [
+  {
+   "t": 0.0,
+   "bg": "night",
+   "cast": [],
+   "action": "gate",
+   "sfx": "street"
+  },
+  {
+   "who": "m",
+   "line": "دي كهرمان، قطة الحارة. كل ليلة بتنام جنب أكتر حد زعلان.",
+   "bg": "night",
+   "action": "fri",
+   "cast": [],
+   "sfx": "purr",
+   "dry": 1,
+   "tags": [
+    "كهرمان"
+   ],
+   "t": 3.0,
+   "nid": "08n01",
+   "voice": [
+    3.3,
+    7.093,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "السبت، عم دهشان كان قاعد لوحده.",
+   "bg": "cafe",
+   "action": "sat",
+   "cast": [
+    "d:sad"
+   ],
+   "sfx": "purr",
+   "day": 0,
+   "turn": "d:smile",
+   "tags": [
+    "عم دهشان"
+   ],
+   "t": 7.493,
+   "nid": "08n02",
+   "voice": [
+    7.793,
+    9.931,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "الأحد، عم شحاتة تعبان من الشغل.",
+   "bg": "shop",
+   "action": "sun",
+   "cast": [
+    "s:sad"
+   ],
+   "sfx": "purr",
+   "day": 1,
+   "turn": "s:smile",
+   "tags": [
+    "عم شحاتة"
+   ],
+   "t": 10.331,
+   "nid": "08n03",
+   "voice": [
+    10.631,
+    12.769,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "الاتنين، وَنَس يومها كان صعب.",
+   "bg": "pharmacy",
+   "action": "mon",
+   "cast": [
+    "w:sad"
+   ],
+   "sfx": "purr",
+   "day": 2,
+   "turn": "w:smile",
+   "tags": [
+    "وَنَس"
+   ],
+   "t": 13.169,
+   "nid": "08n04",
+   "voice": [
+    13.469,
+    15.469,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "التلات أنا… كان أبويا واحشني.",
+   "bg": "room",
+   "action": "tue",
+   "cast": [
+    "y:sad"
+   ],
+   "sfx": "purr",
+   "day": 3,
+   "turn": "y:smile",
+   "tags": [
+    "يوسف"
+   ],
+   "t": 15.869,
+   "nid": "08n05",
+   "voice": [
+    16.169,
+    18.169,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "الأربع، نوّارة محدّش سأل عليها.",
+   "bg": "roof",
+   "action": "wed",
+   "cast": [
+    "n:sad"
+   ],
+   "sfx": "purr",
+   "day": 4,
+   "turn": "n:smile",
+   "tags": [
+    "نوّارة"
+   ],
+   "t": 18.569,
+   "nid": "08n06",
+   "voice": [
+    18.869,
+    21.007,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "والخميس… حتى برعي!",
+   "bg": "room",
+   "action": "thu",
+   "cast": [
+    "b:sad"
+   ],
+   "sfx": "purr",
+   "day": 5,
+   "turn": "b:smile",
+   "tags": [
+    "برعي"
+   ],
+   "t": 21.407,
+   "nid": "08n07",
+   "voice": [
+    21.707,
+    23.207,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "الجمعة مطّرت… وكهرمان هي اللي بقت بردانة ولوحدها.",
+   "bg": "night",
+   "action": "paw",
+   "cast": [],
+   "sfx": "rain",
+   "day": 6,
+   "t": 23.607,
+   "nid": "08n08",
+   "voice": [
+    23.907,
+    27.286,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "المرة دي… إحنا اللي روحنالها.",
+   "bg": "night",
+   "action": "shelter",
+   "cast": [
+    "y:sad",
+    "n:sad"
+   ],
+   "sfx": "cloth",
+   "day": 6,
+   "t": 27.686,
+   "nid": "08n09",
+   "voice": [
+    27.986,
+    29.986,
+    ""
+   ]
+  },
+  {
+   "who": "m",
+   "line": "بالبطانية الحمرا، وقعدنا جنبها للصبح.",
+   "bg": "night",
+   "action": "blanket",
+   "cast": [
+    "y:smile",
+    "n:smile"
+   ],
+   "sfx": "purr",
+   "day": 6,
+   "focus": [
+    540,
+    1330,
+    300,
+    "البطانية الحمرا",
+    940
+   ],
+   "t": 30.386,
+   "nid": "08n10",
+   "voice": [
+    30.686,
+    33.238,
+    ""
+   ]
+  },
+  {
+   "t": 34.29,
+   "bg": "end",
+   "cast": [],
+   "action": "end",
+   "sfx": "ding"
+  },
+  {
+   "t": 38.29,
+   "bg": "end",
+   "cast": [
+    "b:sad"
+   ],
+   "action": "teaser",
+   "sfx": "blip"
+  }
+ ]
 }

@@ -1,0 +1,176 @@
+{
+  "episode": 8,
+  "title": "أسبوع مع كهرمان",
+  "hook": "كل ليلة على باب…|إلا ليلة واحدة",
+  "moral": "أوقات كل اللي محتاجينه|حد يقعد جنبنا.",
+  "question": "كهرمان كانت هتبات عند مين النهارده؟",
+  "next": "الرقم الغلط",
+  "duration": 78.0,
+  "shots": [
+    {
+      "t": 0.0,
+      "bg": "night",
+      "cast": [],
+      "action": "gate",
+      "sfx": "street"
+    },
+    {
+      "t": 3.0,
+      "bg": "cafe",
+      "cast": [
+        "d:sad"
+      ],
+      "action": "sat",
+      "sfx": "cup"
+    },
+    {
+      "t": 8.0,
+      "bg": "cafe",
+      "cast": [
+        "d:smile"
+      ],
+      "action": "satNap",
+      "sfx": "purr"
+    },
+    {
+      "t": 12.0,
+      "bg": "shop",
+      "cast": [
+        "s:sad"
+      ],
+      "action": "sun",
+      "sfx": "iron"
+    },
+    {
+      "t": 16.0,
+      "bg": "shop",
+      "cast": [
+        "s:smile"
+      ],
+      "action": "sunNap",
+      "sfx": "purr"
+    },
+    {
+      "t": 20.0,
+      "bg": "pharmacy",
+      "cast": [
+        "w:sad"
+      ],
+      "action": "mon",
+      "sfx": "paper"
+    },
+    {
+      "t": 24.0,
+      "bg": "pharmacy",
+      "cast": [
+        "w:smile"
+      ],
+      "action": "monNap",
+      "sfx": "purr"
+    },
+    {
+      "t": 28.0,
+      "bg": "room",
+      "cast": [
+        "y:sad"
+      ],
+      "action": "tue",
+      "sfx": "tick"
+    },
+    {
+      "t": 32.0,
+      "bg": "room",
+      "cast": [
+        "y:smile"
+      ],
+      "action": "tueNap",
+      "sfx": "purr"
+    },
+    {
+      "t": 36.0,
+      "bg": "roof",
+      "cast": [
+        "n:sad"
+      ],
+      "action": "wed",
+      "sfx": "wind"
+    },
+    {
+      "t": 40.0,
+      "bg": "roof",
+      "cast": [
+        "n:smile"
+      ],
+      "action": "wedNap",
+      "sfx": "purr"
+    },
+    {
+      "t": 44.0,
+      "bg": "room",
+      "cast": [
+        "b:sad"
+      ],
+      "action": "thu",
+      "sfx": "coins"
+    },
+    {
+      "t": 48.0,
+      "bg": "room",
+      "cast": [
+        "b:smile"
+      ],
+      "action": "thuNap",
+      "sfx": "purr"
+    },
+    {
+      "t": 52.0,
+      "bg": "night",
+      "cast": [],
+      "action": "fri",
+      "sfx": "rain"
+    },
+    {
+      "t": 56.0,
+      "bg": "night",
+      "cast": [],
+      "action": "paw",
+      "sfx": "rain"
+    },
+    {
+      "t": 60.0,
+      "bg": "night",
+      "cast": [
+        "y:sad",
+        "n:sad"
+      ],
+      "action": "shelter",
+      "sfx": "cloth"
+    },
+    {
+      "t": 65.0,
+      "bg": "night",
+      "cast": [
+        "y:smile",
+        "n:smile"
+      ],
+      "action": "blanket",
+      "sfx": "purr"
+    },
+    {
+      "t": 70.0,
+      "bg": "end",
+      "cast": [],
+      "action": "end",
+      "sfx": "ding"
+    },
+    {
+      "t": 75.0,
+      "bg": "end",
+      "cast": [
+        "b:sad"
+      ],
+      "action": "teaser",
+      "sfx": "blip"
+    }
+  ]
+}

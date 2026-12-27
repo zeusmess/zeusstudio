@@ -85,11 +85,23 @@ async function start(){
        window.__BG3D=frame;SCENE.render(t);G.ctx.drawImage(mark,0,0)
      }
    });
+   // Optional ep.timemap [[video, story], ...]: monotone cubic, so speed changes stay smooth.
+   await p.evaluate(()=>{
+     const T=__CFG.timemap;window.story=t=>t;if(!T)return;
+     const n=T.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((T[i+1][1]-T[i][1])/(T[i+1][0]-T[i][0]));
+     m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]);
+     window.story=t=>{let i=T.findIndex(k=>k[0]>t);if(i<0)return T[n-1][1];i=Math.max(1,i)-1;
+       const h=T[i+1][0]-T[i][0],u=(t-T[i][0])/h;
+       return T[i][1]*(1+2*u)*(1-u)**2+h*m[i]*u*(1-u)**2+T[i+1][1]*u*u*(3-2*u)+h*m[i+1]*u*u*(u-1)};
+     const draw=paint;window.paint=t=>draw(story(t));
+   });
    const cues=await p.evaluate(()=>SCENE.cues);
    cues.push({t:41,k:'ding',g:.24});
    if(slug==='planets-1') [10.6,11.6,12.6,14.2,15.8,17.2,18.4].forEach((t,i)=>cues.push({t,k:'pop',f:800-70*i,g:.24}));
    if(slug==='nile-2')cues.push({t:16.8,k:'splash',g:.42});
-   fs.writeFileSync(out('sounds.json'),JSON.stringify({duration:44,cues}));
+   const len=cfg.vdur||41;
+   if(cfg.timemap){const s=await p.evaluate(n=>Array.from({length:n*100+1},(_,i)=>story(i/100)),Math.ceil(len));for(const c of cues){const i=s.findIndex(x=>x>=c.t);c.t=i<0?len:i/100}}
+   fs.writeFileSync(out('sounds.json'),JSON.stringify({duration:len+3,cues}));
  }else{
    await p.evaluate(async files=>{
     window.images={};
@@ -107,7 +119,7 @@ async function start(){
    execFileSync('montage',[...times.map((_,i)=>out('test'+String(i).padStart(2,'0')+'.jpg')),'-tile','4x','-geometry','228x405+2+2',out('check.jpg')]);
    return;
  }
- const fps=Number(process.env.FPS||120), CH=fps*4, frames=Math.round(cfg.duration*fps), parts=[];
+ const fps=Number(process.env.FPS||120), CH=fps*4, frames=Math.round((cfg.vdur||cfg.duration)*fps), parts=[];
  for(let a=0;a<frames;a+=CH){
    const dest=out('part'+a+'.mp4');parts.push(dest);
    if(fs.existsSync(dest)||fs.existsSync(dest+'.lock'))continue;fs.writeFileSync(dest+'.lock','');
@@ -119,8 +131,8 @@ async function start(){
     const canvas=document.querySelector('#c');
     // Reuse a JPEG only while both camera and every overlay are at rest.
     let sent,b; for(let i=a;i<end;i++){
-     const t=i/fps;
-     const changing=window.stageTime && (stageTime(t,__CFG.slug)!==stageTime(t-1/fps,__CFG.slug) ||
+     const t=story(i/fps),before=story((i-1)/fps);
+     const changing=window.stageTime && (stageTime(t,__CFG.slug)!==stageTime(before,__CFG.slug) ||
        __CFG.events.some(e=>t>=e.t0-.08 && t<=(e.t1??42)+.1 &&
          (['ring','cta','icon','span'].includes(e.k)||t>=e.t1-.5||
           t<=e.t0+(e.count?(e.cdur??1.2)+.3:e.sub?1.18:.62))));
