@@ -35,12 +35,16 @@ const minis=new T.InstancedMesh(new T.SphereGeometry(6.371,24,16),new T.MeshBasi
 window.bg=t=>{
  cam(t,[[0,0,-30,2.5,0,0,1.2],[3.6,0,-40,6,0,0,5],[4.6,0,-45,7,0,0,6],[8.6,0,-1850,560,0,0,540],[14.6,0,-3430,740,0,0,720],[21.6,0,-3320,735,0,0,720],[28.6,0,-1830,560,0,0,470],[41,0,-2030,560,0,0,510]],[0,-.35,1]);
  star.material.uniforms.time.value=t;
- // Place the measuring row immediately in front of the photosphere.
+ // The measuring row is closer to the camera than the solar centre.
+ // Match the projected silhouette at this depth so all 109 fit edge to edge.
+ const distance=c.position.distanceTo(star.position),offset=rs+12;
+ minis.position.copy(star.position).lerp(c.position,offset/distance);
+ minis.scale.setScalar((distance-offset)/Math.sqrt(distance*distance-rs*rs));
  const f=ease(t,21.6,22.1);
  minis.count=109;
  for(let i=0;i<minis.count;i++){
   const q=ease(t,14.8+i*.042,15.25+i*.042)*(1-f);
-  minis.setMatrixAt(i,new T.Matrix4().makeScale(q,q,q).setPosition(-rs+6.371+i*(2*rs-12.742)/108,-rs-12,zs));
+  minis.setMatrixAt(i,new T.Matrix4().makeScale(q,q,q).setPosition(-rs+6.371+i*(2*rs-12.742)/108,0,0));
  }
  minis.visible=t>=14.8&&t<22.1;minis.instanceMatrix.needsUpdate=true;
  pin('earthT',V(0,0,6.371));pin('sunB',V(0,-rs*.3,zs-rs));finish();
