@@ -1,0 +1,68 @@
+اعملي فيديو بالكودينج: الحلقة 8 من سلسلة "الأرض 3D" لصفحة Geo عربي — «8 مليار إنسان في مربع واحد».
+فيديو طولي 1080×1920، 30 فريم/ثانية، المدة 49.2 ثانية + 3 ثواني كارت النهاية (52.2 ثانية). من غير صوت كلام. لازم الشكل يطلع زي الوصف ده بالظبط، ومتغيّرش أي رقم ولا أي كلمة عربي.
+
+## TECH (لازم)
+- Build ONE HTML file: Three.js r160 (https://unpkg.com/three@0.160.0/build/three.module.js) for the 3D scene + a transparent 2D <canvas> on top for ALL text/graphics.
+- Everything must be a pure function of time: render(t). No setInterval/real-time animation. Then render it frame by frame (t = frame/30) in headless Chromium (Playwright or Puppeteer), screenshot each frame, and encode with ffmpeg: 1080x1920, 30 fps, H.264, yuv420p, crf 18, +faststart. Deliver the MP4. (Only if your environment has no browser/ffmpeg: record with canvas.captureStream + MediaRecorder and deliver WebM.)
+- Earth texture: https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg (night side: https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg). 1 unit = 1000 km, Earth radius 6.371, true scale for every object.
+- Font: Cairo (Google Fonts) weights 900/800/700. Arabic text RTL. Numbers in Western digits with commas (1,670).
+- NO voice-over (Egyptian Arabic voice is added later). Add only light synthesized sound effects with WebAudio/OfflineAudioContext or ffmpeg: soft whoosh when a title appears, pop for chips, fast ticks while a number counts up, ding when it lands, a soft hit for panels. Keep sfx quiet (-20 dB).
+
+## STYLE — series "الأرض 3D" (copy EXACTLY, every episode looks the same)
+- Background: deep space. Vertical gradient #050a1c (bottom) → #0b1838 (top) with ~300 tiny white stars (random alpha .15–.6, radius 0.5–2 px).
+- Earth: Phong/Standard sphere with the texture, roughness ~.6, sunlight (DirectionalLight, warm white, intensity ~3.5) from upper-left-front, very faint blue fill from the opposite side. Atmosphere: a slightly bigger sphere with a blue (#5aa0ff) Fresnel/rim glow (strong at the edge, transparent at the centre). Same rim glow on every planet in its own tint.
+- Camera: perspective, vertical FOV ~55°, smooth eased moves (smoothstep / easeInOutCubic) between the camera keys below. Never shaky, never fast cuts unless written.
+- Series badge (always visible, top centre, y≈70 px): small rounded pill, dark glass rgba(8,14,32,.8), 2 px cyan border (#4fd1ff→#b36bff gradient), text "🧊 الأرض 3D • الحلقة 8" white 26 px Cairo 800.
+- TITLE: centred, y≈175 px, white Cairo 900 (size 64 px unless written, auto-shrink to fit 960 px width), soft black shadow (blur 18). Pop-in: scale .85→1 + fade in .35 s, fade out .3 s. Optional SUB under it: a rounded "marker" tag (radius 18, padding 10×26) filled with the accent gradient, text 44 px Cairo 900 (dark #111 on amber/green, white on cyan/red/orange).
+- CHIP: rounded pill label (radius 30, padding 14×28), fill rgba(8,14,32,.88), 3 px accent-gradient border with glow (shadowBlur 18 in the accent colour), white text 40 px Cairo 800. It points to a 3D point: glowing dot (r 9, accent colour, glow) ON the point + thin 3 px leader line from the dot to the chip. The chip is offset from the point by (dx, dy) px. Pop-in with a small overshoot. "{n}" in the text = a number that counts up (easeOutCubic) from→to.
+- PANEL: glass card, width 900 px, height 290 px, centred at y≈1480 px, radius 34, fill rgba(8,14,32,.9), top highlight gradient, 3 px accent-gradient border with glow. Inside: HEAD (accent colour, 40 px Cairo 800) at top, BIG (white, 92 px Cairo 900, may count up), SUB (light grey #b8c4dd, 34 px Cairo 700).
+- RING: pulsing ring (2–3 expanding circles, accent colour, fading) around a 3D point.
+- NOTE: tiny grey text (#8a97b5, 24 px) centred at y≈1880 px (sources / scale note).
+- Watermark (always): small gold pill bottom centre y≈1800 px: little globe icon + "Geo عربي" dark text (#0a1636) on gradient #ffdf7e→#f39c12.
+- Accent gradients: amber #ffd86b→#f59e0b · cyan #4fd1ff→#b36bff · red #ff6b8b→#ff2d55 · green #6bffb0→#1fbf75 · orange #ffb36b→#ff4d1a.
+- Opening hit at t=0 (white flash 0.15 s + whoosh). Light vignette on the edges.
+
+## CTA (last ~4 s of the timeline)
+Big question (TITLE style, y≈700) + amber marker "اكتبها في الكومنتات" under it + 5 suggestion bubbles (CHIP style without leader, two rows, y≈1050–1250) popping in one by one every 0.32 s, with a pointing emoji 👇.
+
+## END CARD (3 s, appended after the timeline)
+Fade (0.3 s) to the same space background. Centred:
+- the Geo عربي logo: a circle (r 230) with the textured Earth inside (blue/green globe), gold ring border, and under it the gold pill "Geo عربي".
+- title "هتلاقينا برضه على" (amber #ffd86b, 92 px Cairo 900)
+- 3 rows (dark glass pills 900×170, gold gradient border): [YouTube red icon] "يوتيوب" … "@geo_arabic1" · [TikTok icon] "تيك توك" … "@geo.arabic1" · [Instagram gradient icon] "إنستجرام" … "@geo.arabic1". Platform name white 60 px on the right, handle gold #ffd86b 62 px on the left (LTR).
+
+## SCENE (3D)
+Earth with the texture. A flat glowing amber square (side 0.0905 units = 90.5 km, emissive #ffb43a) lying on the surface at Cairo (lat 30.04, lon 31.24) pops in. Later a cyan square of Lebanon's area (side 0.1022 = 102 km, emissive #33d9ff) lies on the surface at lat 33.9, lon 35.9. Camera: space view of Africa → close to Egypt (about 1,100 km above Cairo so the square is clearly visible but small) → slightly wider to include Lebanon → pull back to show all of Egypt → wide globe.
+Camera (distance from Earth centre along lat/lon, looking at): 0: lat 18 lon 30 dist 26 → centre · 5.5: lat 24 lon 32 dist 18 · 11.0: above lat 29 lon 31.5 at R+1.1, looking at Cairo · 19.7: lat 30 lon 32.5 at R+1.25 looking at lat 31.4 lon 33 · 26.9: lat 27 lon 30.5 at R+3.4 looking at Egypt centre (26.8, 30.6) · 35.3: lat 22 lon 26 dist 18 · 49.2: lat 20 lon 25 dist 24.
+Square pop-in 11.8 (people), 20.6 (Lebanon).
+3D points: egypt = (26.8, 30.6) on the surface, sq = Cairo square centre, leb = Lebanon square centre.
+
+## TIMELINE (seconds — text exactly as written, RTL Arabic)
+0.1–5.8  TITLE: «لو كل البشر وقفوا جنب بعض» + SUB «هياخدوا مساحة قد إيه؟ 🤔» (cyan)
+6.0–11.3  TITLE: «إحنا حوالي 8.2 مليار إنسان 👥» size 58
+6.5–11.3  CHIP at [egypt] offset (0,-200) amber: «{n} مليار» — {n} counts 0→8.2 with 1 decimal in 1.4 s
+11.5–20.2  TITLE: «كل واحد في متر مربع» + SUB «مربع ضلعه حوالي 90 كم بس!» (amber)
+12.5–20.2  RING at [sq] amber
+13.2–20.2  CHIP at [sq] offset (0,170) amber: «{n} كم» — {n} counts 0→90.5 with 1 decimal in 1.4 s
+20.4–27.4  TITLE: «أصغر من مساحة لبنان 🇱🇧» size 60
+21.4–27.4  CHIP at [leb] offset (0,-150) cyan: «مساحة لبنان»
+27.6–35.8  TITLE: «في مصر؟ أقل من 1% من مساحتها 🇪🇬» size 56
+28.8–35.8  PANEL amber: HEAD «من مساحة مصر» · BIG «أقل من {n}%» · SUB «كل البشر في مربع واحد» — {n} counts 0→1
+36.0–44.4  TITLE: «الزحمة في المدن بس 🏙️» size 62
+6.0–44.4  NOTE: «عدد السكان: الأمم المتحدة 2024 • متر مربع لكل شخص»
+44.6–49.2  CTA
+
+CTA question: «تفتكر مدينتك تساع كام مليون؟ 👇» · marker: «اكتبها في الكومنتات» · bubbles: «القاهرة 🇪🇬» • «طوكيو 🇯🇵» • «دبي 🇦🇪» • «الإسكندرية» • «الرياض 🇸🇦»
+
+## VOICE-OVER (do NOT generate audio — just leave room; the voice is added later at these times)
+0.2  لو جمعنا كل البشر على الأرض… ووقفوا جنب بعض… هياخدوا مساحة قد إيه؟
+6.0  إحنا حوالي تمانية مليار ومتين مليون إنسان.
+11.5  لو كل واحد وقف في متر مربع… هنحتاج مربع ضلعه حوالي تسعين كيلو بس!
+20.4  يعني المربع ده أصغر من مساحة لبنان.
+27.6  ولو حطيناه في مصر… هياخد أقل من واحد في المية من مساحتها.
+36.0  الأرض مش زحمة زي ما بنتخيل… الزحمة في المدن بس.
+44.6  تفتكر مدينتك تساع كام مليون؟ اكتبها في الكومنتات.
+
+## DONE WHEN
+- You deliver ONE MP4 named geo3d-08-people-1.mp4 (1080x1920, 30 fps, 52.2 s), with only the light sound effects.
+- Before delivering, render stills at t = 3, 10, 18, 26, 34, 42, 47, 50 and check them yourself: no text outside the frame or overlapping another text, every number exactly as written, the 3D looks like the description, the end card is there. Fix and re-render if anything is off.

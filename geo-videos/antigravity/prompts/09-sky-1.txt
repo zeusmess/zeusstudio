@@ -1,0 +1,70 @@
+اعملي فيديو بالكودينج: الحلقة 9 من سلسلة "الأرض 3D" لصفحة Geo عربي — «الفضاء بيبدأ فين؟».
+فيديو طولي 1080×1920، 30 فريم/ثانية، المدة 49.2 ثانية + 3 ثواني كارت النهاية (52.2 ثانية). من غير صوت كلام. لازم الشكل يطلع زي الوصف ده بالظبط، ومتغيّرش أي رقم ولا أي كلمة عربي.
+
+## TECH (لازم)
+- Build ONE HTML file: Three.js r160 (https://unpkg.com/three@0.160.0/build/three.module.js) for the 3D scene + a transparent 2D <canvas> on top for ALL text/graphics.
+- Everything must be a pure function of time: render(t). No setInterval/real-time animation. Then render it frame by frame (t = frame/30) in headless Chromium (Playwright or Puppeteer), screenshot each frame, and encode with ffmpeg: 1080x1920, 30 fps, H.264, yuv420p, crf 18, +faststart. Deliver the MP4. (Only if your environment has no browser/ffmpeg: record with canvas.captureStream + MediaRecorder and deliver WebM.)
+- Earth texture: https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg (night side: https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg). 1 unit = 1000 km, Earth radius 6.371, true scale for every object.
+- Font: Cairo (Google Fonts) weights 900/800/700. Arabic text RTL. Numbers in Western digits with commas (1,670).
+- NO voice-over (Egyptian Arabic voice is added later). Add only light synthesized sound effects with WebAudio/OfflineAudioContext or ffmpeg: soft whoosh when a title appears, pop for chips, fast ticks while a number counts up, ding when it lands, a soft hit for panels. Keep sfx quiet (-20 dB).
+
+## STYLE — series "الأرض 3D" (copy EXACTLY, every episode looks the same)
+- Background: deep space. Vertical gradient #050a1c (bottom) → #0b1838 (top) with ~300 tiny white stars (random alpha .15–.6, radius 0.5–2 px).
+- Earth: Phong/Standard sphere with the texture, roughness ~.6, sunlight (DirectionalLight, warm white, intensity ~3.5) from upper-left-front, very faint blue fill from the opposite side. Atmosphere: a slightly bigger sphere with a blue (#5aa0ff) Fresnel/rim glow (strong at the edge, transparent at the centre). Same rim glow on every planet in its own tint.
+- Camera: perspective, vertical FOV ~55°, smooth eased moves (smoothstep / easeInOutCubic) between the camera keys below. Never shaky, never fast cuts unless written.
+- Series badge (always visible, top centre, y≈70 px): small rounded pill, dark glass rgba(8,14,32,.8), 2 px cyan border (#4fd1ff→#b36bff gradient), text "🧊 الأرض 3D • الحلقة 9" white 26 px Cairo 800.
+- TITLE: centred, y≈175 px, white Cairo 900 (size 64 px unless written, auto-shrink to fit 960 px width), soft black shadow (blur 18). Pop-in: scale .85→1 + fade in .35 s, fade out .3 s. Optional SUB under it: a rounded "marker" tag (radius 18, padding 10×26) filled with the accent gradient, text 44 px Cairo 900 (dark #111 on amber/green, white on cyan/red/orange).
+- CHIP: rounded pill label (radius 30, padding 14×28), fill rgba(8,14,32,.88), 3 px accent-gradient border with glow (shadowBlur 18 in the accent colour), white text 40 px Cairo 800. It points to a 3D point: glowing dot (r 9, accent colour, glow) ON the point + thin 3 px leader line from the dot to the chip. The chip is offset from the point by (dx, dy) px. Pop-in with a small overshoot. "{n}" in the text = a number that counts up (easeOutCubic) from→to.
+- PANEL: glass card, width 900 px, height 290 px, centred at y≈1480 px, radius 34, fill rgba(8,14,32,.9), top highlight gradient, 3 px accent-gradient border with glow. Inside: HEAD (accent colour, 40 px Cairo 800) at top, BIG (white, 92 px Cairo 900, may count up), SUB (light grey #b8c4dd, 34 px Cairo 700).
+- RING: pulsing ring (2–3 expanding circles, accent colour, fading) around a 3D point.
+- NOTE: tiny grey text (#8a97b5, 24 px) centred at y≈1880 px (sources / scale note).
+- Watermark (always): small gold pill bottom centre y≈1800 px: little globe icon + "Geo عربي" dark text (#0a1636) on gradient #ffdf7e→#f39c12.
+- Accent gradients: amber #ffd86b→#f59e0b · cyan #4fd1ff→#b36bff · red #ff6b8b→#ff2d55 · green #6bffb0→#1fbf75 · orange #ffb36b→#ff4d1a.
+- Opening hit at t=0 (white flash 0.15 s + whoosh). Light vignette on the edges.
+
+## CTA (last ~4 s of the timeline)
+Big question (TITLE style, y≈700) + amber marker "اكتبها في الكومنتات" under it + 5 suggestion bubbles (CHIP style without leader, two rows, y≈1050–1250) popping in one by one every 0.32 s, with a pointing emoji 👇.
+
+## END CARD (3 s, appended after the timeline)
+Fade (0.3 s) to the same space background. Centred:
+- the Geo عربي logo: a circle (r 230) with the textured Earth inside (blue/green globe), gold ring border, and under it the gold pill "Geo عربي".
+- title "هتلاقينا برضه على" (amber #ffd86b, 92 px Cairo 900)
+- 3 rows (dark glass pills 900×170, gold gradient border): [YouTube red icon] "يوتيوب" … "@geo_arabic1" · [TikTok icon] "تيك توك" … "@geo.arabic1" · [Instagram gradient icon] "إنستجرام" … "@geo.arabic1". Platform name white 60 px on the right, handle gold #ffd86b 62 px on the left (LTR).
+
+## SCENE (3D)
+Scale 1 unit = 1 km here. A huge curved Earth ground (sphere r 6371, centred 6371 below the origin, Earth texture with Cairo under the origin). At the origin: Burj Khalifa = thin glowing white box 0.06×0.06×0.828; Mount Everest = grey/white rocky cone (radius 9, height 8.849) at (6,3); an airliner = small white glowing shape at height 11 at (-2,0); the ozone layer = two thin glowing green rings (radius 45) at heights 15 and 35 (pop in at 21.4); the Kármán line = glowing amber ring (radius 60) at height 100 (pops in at 29); the ISS = small white glowing cross (2×6×.3) at height 400 (pops in at 36). Sky colour = background gradient that changes with time from light blue (#5a9aff→#bfe0ff) near the ground to black space with stars: 0→0 · 14.4→10% · 22.8→45% · 30→85% · 36→100%.
+Camera keys (t: position → target): 0: (1.3,-2.4,.35)→(0,0,.5) · 5: (1,-2,.55)→(0,0,.45) · 10.3: (8,-24,5)→(5,0,5) · 15.8: (4,-40,9)→(2,0,8) · 21.1: (0,-110,24)→(0,0,22) · 28.3: (0,-230,95)→(0,0,85) · 35.5: (0,-620,300)→(0,0,240) · 42.7: (0,-760,330)→(0,0,230) · 49.2: (0,-800,340)→(0,0,230).
+3D points: burjT = top of Burj, evT = Everest summit, plane = airliner, kar = point on the Kármán ring (60,0,100), iss = ISS.
+
+## TIMELINE (seconds — text exactly as written, RTL Arabic)
+0.1–5.2  TITLE: «الفضاء بيبدأ فين؟» + SUB «بعد كام كيلو؟ 🚀» (cyan)
+5.4–10.3  TITLE: «برج خليفة 🏙️» size 62
+5.8–10.3  CHIP at [burjT] offset (0,-140) amber: «{n} م» — {n} counts 0→828 in 1.4 s
+10.6–15.6  TITLE: «قمة إفرست 🏔️» size 62
+10.8–15.6  CHIP at [evT] offset (0,-150) cyan: «{n} م» — {n} counts 0→8849 in 1.4 s
+15.8–20.9  TITLE: «الطيارات ✈️» size 62
+16.1–20.9  CHIP at [plane] offset (-60,-150) orange: «10–12 كم»
+21.1–28.3  TITLE: «طبقة الأوزون 🛡️» + SUB «من 15 لـ 35 كم» (green)
+28.6–35.5  TITLE: «الفضاء بيبدأ هنا!» + SUB «خط كارمان • 100 كم» (amber)
+29.3–35.5  CHIP at [kar] offset (-40,-150) amber: «{n} كم» — {n} counts 0→100 in 1.4 s
+35.8–44.4  TITLE: «محطة الفضاء الدولية 🛰️» size 58
+36.5–44.4  RING at [iss] cyan
+36.7–44.4  CHIP at [iss] offset (0,170) cyan: «~{n} كم» — {n} counts 0→400 in 1.4 s
+5.4–44.4  NOTE: «المصادر: ناسا • الاتحاد الدولي للطيران (FAI)»
+44.6–49.2  CTA
+
+CTA question: «تحب نطلع لفين المرة الجاية؟ 👇» · marker: «اكتبها في الكومنتات» · bubbles: «القمر 🌙» • «المريخ 🔴» • «أعلى قفزة» • «أعلى سحابة ☁️» • «أعلى طيارة ✈️»
+
+## VOICE-OVER (do NOT generate audio — just leave room; the voice is added later at these times)
+0.2  لو طلعت لفوق على طول… الفضاء بيبدأ بعد كام كيلو؟
+5.4  برج خليفة، أطول برج في العالم: تمنمية تمانية وعشرين متر.
+10.6  قمة إفرست: حوالي تسعة كيلو.
+15.8  الطيارات بتطير على ارتفاع حوالي عشرة لاتناشر كيلو.
+21.1  وطبقة الأوزون اللي بتحمينا من حوالي خمستاشر لخمسة وتلاتين كيلو.
+28.6  وعند مية كيلو بس… بيبدأ الفضاء رسميًا!
+35.8  ومحطة الفضاء الدولية بتلف حوالين الأرض على ارتفاع حوالي أربعمية كيلو.
+44.6  تحب نطلع لفين المرة الجاية؟ اكتبها في الكومنتات.
+
+## DONE WHEN
+- You deliver ONE MP4 named geo3d-09-sky-1.mp4 (1080x1920, 30 fps, 52.2 s), with only the light sound effects.
+- Before delivering, render stills at t = 3, 10, 18, 26, 34, 42, 47, 50 and check them yourself: no text outside the frame or overlapping another text, every number exactly as written, the 3D looks like the description, the end card is there. Fix and re-render if anything is off.

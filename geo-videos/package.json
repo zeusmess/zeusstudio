@@ -1,0 +1,17 @@
+{
+  "name": "geo-videos",
+  "private": true,
+  "type": "module",
+  "description": "Generator for vertical geography videos (dig-through-the-Earth series)",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/cairo": "^5.3.1",
+    "@fontsource/noto-kufi-arabic": "^5.3.1",
+    "d3": "^7.9.2",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

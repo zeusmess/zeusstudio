@@ -1,0 +1,16 @@
+{
+  "slug": "guess-1",
+  "type": "guess",
+  "series": "خمّن الدولة",
+  "seriesEmoji": "🧩",
+  "episode": 1,
+  "hookIds": [36, 76, 356],
+  "rounds": [
+    { "id": 380, "name": "إيطاليا", "flag": "🇮🇹", "level": "🟢 سهل", "levelColor": "#22c55e" },
+    { "id": 682, "name": "السعودية", "flag": "🇸🇦", "level": "🟢 سهل", "levelColor": "#22c55e" },
+    { "id": 392, "name": "اليابان", "flag": "🇯🇵", "level": "🟡 متوسط", "levelColor": "#eab308" },
+    { "id": 152, "name": "تشيلي", "flag": "🇨🇱", "level": "🔴 صعب", "levelColor": "#ef4444" },
+    { "id": 417, "name": "قيرغيزستان", "flag": "🇰🇬", "level": "💀 مستحيل", "levelColor": "#a855f7" }
+  ],
+  "cta": ["5/5 😎", "جبت 3 بس 😅", "الأخيرة مستحيلة فعلًا 💀", "تشيلي سهلة!", "عايز مستوى أصعب", "4 من 5 🔥"]
+}
