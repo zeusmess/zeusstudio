@@ -9,6 +9,16 @@ Two shows live here. Never mix their styles:
 - `geo-videos/` Geo عربي    -> read `geo-videos/AGENTS.md` and `geo-videos/antigravity/README.md`
 Do not touch the games, Android, Firebase or workflow files. Never print, store or commit a key.
 
+## Working in the cloud (the owner only has a phone)
+- Setup: `bash cloud_setup.sh`. حارة runs with `page5/.venv/bin/python`.
+- There is no GPU and the disk is small. Render in resumable parts, delete raw frames after each finished
+  episode, and time a few frames before a full render. Tell the owner if a render will not fit.
+- The owner cannot open local files. Put everything they must see in `deliver/` and commit and push it:
+  comparison images as JPG, videos as MP4 under 45 MB each (`git add -f` if ignored). Then give the exact
+  GitHub link to each file.
+- Push to your own working branch. Later stages may start on a new machine, so `PROGRESS.md` must hold
+  everything needed to continue. Audio files arrive as commits: pull before each stage.
+
 ## حارة 8 بت: episodes 06-10
 | No. | Title | Lead | Premise |
 |---|---|---|---|
