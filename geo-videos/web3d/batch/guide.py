@@ -1,6 +1,6 @@
 """Mobile Arabic recording sheet compiled from the actual story clocks."""
 from pathlib import Path
-import json
+import json, sys
 root=Path(__file__).resolve().parents[3]
 dest=root/'deliver'
 geo={7:('planets-1','كل الكواكب تدخل بين الأرض والقمر'),9:('sky-1','الفضاء بيبدأ فين؟'),10:('sun-1','الشمس قد الأرض كام مرة؟'),11:('nile-2','النيل أطول من نص قطر الأرض'),12:('sahara-1','الصحراء الكبرى قد إيه؟')}
@@ -11,13 +11,15 @@ index=[
     '# الحلقات على الموبايل','',
     'اضغط على اسم الحلقة عشان تنزّل الفيديو. لو اتفتحت صفحة الملف، اختار **Download raw file**. لو المشروع خاص، افتح الرابط من المتصفح اللي داخل منه على GitHub.','',
     'الفيديوهات بالطول بدقة 1080 × 1920. المؤثرات موجودة جوّه كل فيديو. سجّل الفويس على مسار تاني وسيب المسار الأصلي شغّال. حلقة «أسبوع مع كهرمان» من غير حوار.','',
+    'لو حابب تركّب المؤثرات لوحدها، اقفل صوت الفيديو وحط ملف المؤثرات عند ثانية صفر عشان الصوت ما يتكررش.','',
     '[نصوص الفويس والتوقيتات](voice-guide.md) · [كابشنات النشر](captions.md)','',
 ]
 def section(title):
-    index.extend(['## '+title,'','| الحلقة | المدة | الصور |','| --- | --- | --- |'])
+    index.extend(['## '+title,'','| الحلقة | المدة | الصور | الصوت |','| --- | --- | --- | --- |'])
 def links(n,slug,title,sec):
+    if "--ready-only" in sys.argv and not (dest/"sfx"/(slug+".m4a")).is_file():return
     minutes,seconds=divmod(int(sec),60)
-    index.append(f'| [{n:02d} · {title}]({slug}.mp4?raw=true) | {minutes}:{seconds:02d} | [الغلاف]({slug}.jpg) · [المشاهد]({slug}-check.jpg) |')
+    index.append(f'| [{n:02d} · {title}]({slug}.mp4?raw=true) | {minutes}:{seconds:02d} | [الغلاف]({slug}.jpg) · [المشاهد]({slug}-check.jpg) | [المؤثرات](sfx/{slug}.m4a?raw=true) |')
 section('حارة ٨ بت')
 def entry(clock,who,line,path):
     doc.extend([f'- **{clock:.1f} ث • {who}**  ',f'  {line}  ',f'  `{path}`',''])

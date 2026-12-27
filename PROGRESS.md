@@ -28,13 +28,15 @@ bash geo-videos/web3d/batch/queue.sh planets-1 sky-1 sun-1 nile-2 sahara-1
 for name in hara-{06,07,08,09,10} geo-{planets-1,sky-1,sun-1,nile-2,sahara-1}; do
   bash geo-videos/web3d/batch/mobile.sh "$name"
 done
+bash geo-videos/web3d/batch/stems.sh deliver/*.mp4
+python3 geo-videos/web3d/batch/guide.py --ready-only
 ```
 
 Completed 10-second chunks are reused within WORK. Use a fresh directory to rebuild changed scenes. Never commit the cache, raw frames, keys, or dependencies. Render production audio from foley.py for Hara and sfx.py in effects-only mode for Geo. Sky's aircraft, buildings and ISS illustrate heights and use exaggerated widths for phone readability. Camera holds and reframing in beats.js keep the original overlay clock. The next Hara title on the teaser is provisional.
 
 ## Current exports (7/10)
 
-Each listed file has a JPG cover and a comparison sheet. For exports over the connector limit, mobile.sh preserves the original in the untracked master directory before encoding a smaller copy at the same resolution. The separate editing masters are handed off privately. The exports already contain the effects. Add speech on a separate track, then check levels against the final mix target and adjust cue timing after recording.
+Each listed file has a JPG cover, a comparison sheet, and a matching AAC effects track in deliver/sfx. Open deliver/README.md for a phone-friendly index. For exports over the connector limit, mobile.sh preserves the original in the untracked master directory before encoding a smaller copy at the same resolution. The separate editing masters are handed off privately. The exports already contain the effects. Add speech on a separate track, then check levels against the final mix target and adjust cue timing after recording.
 
 | Video | Runtime | GitHub size | Editing copy |
 | --- | --- | --- | --- |
