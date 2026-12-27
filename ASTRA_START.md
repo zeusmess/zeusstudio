@@ -41,8 +41,8 @@ Titles 11 and 13 are proposals, not approved yet. Episodes 06-10 need no new mai
 New characters follow the README rule: rare name, unused colour, one secret, one relation.
 
 ## Geo عربي: episodes 7, 9, 10, 11, 12
-Blender scene, overlay and script already exist for these and for 13-16. Do not rebuild them.
-| No. | slug | Blender script |
+Overlay and script already exist for these and for 13-16: keep them. Only the 3D background is redrawn.
+| No. | slug | Reference scene in `blender/` |
 |---|---|---|
 | 7 | planets-1 | planets |
 | 9 | sky-1 | sky |
@@ -52,7 +52,7 @@ Blender scene, overlay and script already exist for these and for 13-16. Do not 
 
 Later:
 
-| No. | slug | Blender script |
+| No. | slug | Reference scene in `blender/` |
 |---|---|---|
 | 13 | light-1 | light |
 | 14 | mars-1 | mars |
@@ -61,8 +61,9 @@ Later:
 | 17 | NEW | propose 3 topics; the owner picks one |
 Episode 8 is finished (`ball-1`, every human in one ball). `people-1` is an older, similar idea with the same
 number: do NOT produce it. Check that the badge number in each `episodes/<slug>.json` matches this table.
-The scenes need Python 3.11 and `bpy==4.2.0` exactly (`tools/setup.sh`). Newer Blender versions fail with
-`'Action' object has no attribute 'fcurves'`: do not port the shared code, install the right version.
+**No Blender.** The owner does not want it. Draw the 3D with code in the browser: read `geo-videos/web3d/README.md`.
+It already matches the published Earth. The files in `blender/` are only the reference for positions, camera and
+timing. This overrides every Blender instruction in `geo-videos/AGENTS.md`, `tools/` and the Antigravity guide.
 Re-check every number on screen against NASA, USGS, UN or Britannica.
 
 ## "Same look, better craft"
@@ -74,7 +75,7 @@ Re-check every number on screen against NASA, USGS, UN or Britannica.
 ## Stages. Stop after each one and wait for approval
 1. STYLE TEST. No episodes yet.
    a. حارة: take one existing ep05 frame; show the original beside your improved version.
-   b. Geo: the same with one frame of an existing Blender scene (for example `sky`).
+   b. Geo: one frame of the planets-1 scene drawn in the browser, beside `web3d/compare_blender_left_web_right.jpg`.
    c. List the 5 titles for each show, one line each.
    If a character or layout looks different and not just better drawn, fix it before showing.
 2. SCRIPTS. Full scripts for حارة 06-10, with voice tables. Finished voice lines for Geo 7, 9, 10, 11, 12.
