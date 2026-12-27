@@ -107,12 +107,12 @@ async function start(){
    execFileSync('montage',[...times.map((_,i)=>out('test'+String(i).padStart(2,'0')+'.jpg')),'-tile','4x','-geometry','228x405+2+2',out('check.jpg')]);
    return;
  }
- const fps=15, frames=Math.round(cfg.duration*fps), parts=[];
- for(let a=0;a<frames;a+=150){
-   const dest=out('part'+(a*2)+'.mp4');parts.push(dest);
-   if(fs.existsSync(dest))continue;
+ const fps=Number(process.env.FPS||120), CH=fps*4, frames=Math.round(cfg.duration*fps), parts=[];
+ for(let a=0;a<frames;a+=CH){
+   const dest=out('part'+a+'.mp4');parts.push(dest);
+   if(fs.existsSync(dest)||fs.existsSync(dest+'.lock'))continue;fs.writeFileSync(dest+'.lock','');
    const start=Date.now();
-   const proc=spawn('ffmpeg',('-hide_banner -loglevel error -y -filter_threads 1 -threads 1 -f image2pipe -framerate 15 -c:v mjpeg -i - -an -vf scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1,fps=30 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -preset veryfast -threads 2 -crf '+(hara?'16':'17')+' -maxrate '+(hara?'4200k':'7200k')+' -bufsize 5500k -g 90 -video_track_timescale 15360 '+dest+'.tmp.mp4').split(' '),{stdio:['pipe','ignore','inherit']});
+   const proc=spawn('ffmpeg',('-hide_banner -loglevel error -y -filter_threads 1 -threads 1 -f image2pipe -framerate '+fps+' -c:v mjpeg -i - -an -vf scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -preset veryfast -threads 2 -crf '+(hara?'16':'17')+' -maxrate '+(hara?'12000k':'16000k')+' -bufsize 20000k -g '+fps*2+' -video_track_timescale 15360 '+dest+'.tmp.mp4').split(' '),{stdio:['pipe','ignore','inherit']});
    const closed=once(proc,'close');
    stream=proc.stdin;
    await p.evaluate(async([a,end,fps,port])=>{
@@ -133,7 +133,7 @@ async function start(){
      if((i+1)%60===0||i===9)console.log('captured '+(i+1));
     }
     if(sent&&!(await sent).ok)throw Error('capture');
-   },[a,Math.min(frames,a+150),fps,server.address().port]);
+   },[a,Math.min(frames,a+CH),fps,server.address().port]);
    proc.stdin.end();if((await closed)[0]!==0)throw Error('ffmpeg');
    fs.renameSync(dest+'.tmp.mp4',dest);console.log(slug,a,(Date.now()-start)/1000);
  }

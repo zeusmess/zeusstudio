@@ -3,7 +3,7 @@
 const cut=new T.Group();s.add(cut);cut.add(earth);
 air.visible=false;
 M.vertexShader=M.vertexShader.replace('normalize(mat3(modelMatrix)*position)','normalize(position)');
-M.fragmentShader=M.fragmentShader.replace('vec3 N=normalize(n)','if(n.x>0. && n.y<0. && n.z>0.)discard;vec3 N=normalize(n)');
+M.fragmentShader=M.fragmentShader.replace('vec3 N=normalize(n)','if(n.x>shut && n.y<-shut && n.z>shut)discard;vec3 N=normalize(n)');
 const face=new T.ShaderMaterial({side:T.DoubleSide,
  vertexShader:`varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying vec3 p;
@@ -36,7 +36,8 @@ function view(time,dist,z,tgt){
 }
 window.bg=t=>{
  cam(t,[view(0,27,-1.2,0),view(4.4,24,-1,0),[10,1,-18.8,.6,.6,0,.2],[16.6,1.6,-17.4,.8,.8,0,.6],[22,.4,-10.5,.2,.1,0,0],[27.6,.8,-11,.4,.2,0,0],view(33,24,0,.4),view(41,26,0,.2)],[.75,-.55,.55]);
- cut.rotation.z=interp([[0,-200],[4.4,-120],[9.6,0]],t)[0]*Math.PI/180;
+ cut.rotation.z=interp([[0,-92],[4.4,-66],[9.6,0]],t)[0]*Math.PI/180;
+ M.uniforms.shut.value=.58*(1-ease(t,4.4,8));
  M.uniforms.spin.value=cut.rotation.z/(2*Math.PI);
  const l=6.669*ease(t,16.8,22);
  rod.visible=point.visible=l>0;rod.scale.y=l;point.position.copy(dir).multiplyScalar(6.39-l);
@@ -45,5 +46,5 @@ window.bg=t=>{
 };
 // Keep the octant mask in local space and the sun and atmosphere in world space.
 M.fragmentShader=M.fragmentShader.replace('vec3 N=normalize(n)','vec3 N=normalize(w)');
-M.uniforms.spin={value:0};
-M.fragmentShader='uniform float spin;\n'+M.fragmentShader.replace('.5-yaw','.5-spin');
+M.uniforms.spin={value:0};M.uniforms.shut={value:.58};
+M.fragmentShader='uniform float spin,shut;\n'+M.fragmentShader.replace('.5-yaw','.5-spin');

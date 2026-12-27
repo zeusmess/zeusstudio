@@ -19,12 +19,13 @@ global.__CFG=cfg;global.document={querySelector:()=>canvas};global.images={};glo
    console.log('ms/frame',(Date.now()-t)/cfg.shots.length);
    return;
  }
- const fps=15,parts=[];
+ const fps=Number(process.env.FPS||120),parts=[];
+ const [from,to]=(process.env.PART||'0,999').split(',').map(Number);
  for(let a=0;a<cfg.duration;a+=10){
    const dest=out('part'+a*30+'.mp4');parts.push(dest);
-   if(fs.existsSync(dest))continue;
+   if(fs.existsSync(dest)||a<from||a>=to)continue;
    const start=Date.now();
-   const proc=spawn('ffmpeg',('-loglevel error -y -filter_threads 1 -f rawvideo -pix_fmt rgba -s 1080x1920 -r '+fps+' -i - -an -vf scale=out_color_matrix=bt709,format=yuv420p,setsar=1,fps=30 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -preset veryfast -threads 2 -crf 16 -maxrate 4200k -bufsize 5500k -g 90 -video_track_timescale 15360 '+dest+'.tmp.mp4').split(' '),{stdio:['pipe','ignore','inherit']});
+   const proc=spawn('ffmpeg',('-loglevel error -y -filter_threads 1 -f rawvideo -pix_fmt rgba -s 1080x1920 -r '+fps+' -i - -an -vf scale=out_color_matrix=bt709,format=yuv420p,setsar=1 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -preset veryfast -threads 2 -crf 17 -maxrate 12000k -bufsize 16000k -g '+fps*2+' -video_track_timescale 15360 '+dest+'.tmp.mp4').split(' '),{stdio:['pipe','ignore','inherit']});
    const closed=once(proc,'close');
    for(let i=a*fps;i<Math.min(cfg.duration,a+10)*fps;i++){
      paint(i/fps);

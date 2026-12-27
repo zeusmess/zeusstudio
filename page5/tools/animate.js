@@ -12,11 +12,13 @@ function line(x,y,u,v,c,w){g.strokeStyle=c;g.lineCap='round';g.lineWidth=w;g.beg
 function glow(x,y,r,c){const h=g.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,c);h.addColorStop(1,'#ffbd5800');box(x-r,y-r,r*2,r*2,h)}
 function img(key,x,y,k=1){let a=images[key];g.drawImage(a,x-a.width*k/2,y-a.height*k/2,a.width*k,a.height*k)}
 function text(s,x,y,size,col=gold,max=900,font='Lalezar',shadow=true){
+ if(font==='Lalezar')s=dots(s);
  g.font=size+'px '+font;g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
  if(shadow){g.fillStyle='#110c23ae';g.fillText(s,x+3,y+6,max)}
  g.fillStyle=col;g.fillText(s,x,y,max)
 }
-function cap(shot,u){
+const dots=s=>s.replace(/…/g,'...');
+function cap(shot,u,t){
  const [name,col]=shot.action==='hidden'?['صوت في التليفون',white]:chars[shot.who],words=shot.line.split(' ');
  g.font='42px Cairo';const gap=g.measureText(' ').width+6,rows=[[]];let width=0;
  for(const [i,w] of words.entries()){
@@ -28,7 +30,10 @@ function cap(shot,u){
  fade(Math.min(ease(u*14),ease((1-u)*14)),()=>{
   box(40,y,1000,82+rows.length*74,'rgba(12,9,22,.85)',40);
   text(name,540,y+42,30,col,700,'Cairo',false);
-  const lit=Math.floor(cl((u-.08)/.8)*words.length);
+  const v=shot.voice,total=words.reduce((n,w)=>n+w.length+1,0);
+  let lit=words.length;
+  if(v){const at=(t-v[0])/(v[1]-v[0])*total;let n=0;lit=-1;for(const w of words){if(at<n)break;lit++;n+=w.length+1}if(at>=total)lit=words.length}
+  else lit=Math.floor(cl((u-.08)/.8)*words.length);
   for(const [j,row] of rows.entries()){
    let x=540+(row.reduce((a,b)=>a+b.len+gap,0)-gap)/2;
    for(const {w,i,len} of row){
@@ -43,13 +48,14 @@ function cat(x,y,k,t,sleep=false){
  oval(18,0,81,12,'#140b235e');
  const a=images['cat'+Number(sleep||t%3.82<.13)];g.drawImage(a,-265/2.6,-565/2.6,a.width/2.6,a.height/2.6);g.restore()
 }
-function actor(person,x,y,k,t,speaking,i){
+function actor(person,x,y,k,t,voice,i){
+ const sp=voice?ease((t-voice[0]+.1)/.25)*ease((voice[1]+.2-t)/.25):0,open=voice&&voice[2][Math.floor((t-voice[0])*60)]==='1';
  const [who,mood]=person.split(':'),blink=(t+.6*i+who.charCodeAt(0))%3.61<.127;
- const shape=blink?'blink':speaking&&sin(26*t+sin(5*t)*2)>.05?'talk':'rest';
+ const shape=open?'talk':blink?'blink':'rest';
  const a=images[who+'_'+mood+'_'+shape];
- let dy=sin(2.1*t+i)*5+(speaking?sin(8*t)*4:0);
+ let dy=sin(2.1*t+i)*5+sp*sin(8*t)*4;
  oval(x,y+(who==='n'?527:who==='w'?815:861)*k,158*k,19*k,'#160e2c5e');
- group(x,y+dy,k,.012*sin(t*1.63+i)+(speaking?.012*sin(t*5):0),()=>{
+ group(x,y+dy,k,.012*sin(t*1.63+i)+sp*.012*sin(t*5),()=>{
    g.scale(1,1+.005*sin(t*2));g.drawImage(a,-400,-340);
    if(mood==='cry')for(let side of [-1,1])oval(side*58,30+((t+.21*side)%1.3)*60,6,12,'#ace3ffb8')
  })
@@ -102,7 +108,7 @@ function curtain(amount,t){
 function background(a,t,p){
  const {bg,action}=a;let im=images[bg];g.drawImage(im,0,0,1080,1920);
  if(bg==='room'||bg==='dayroom'){
-   if(ep!==8&&ep!==7){box(0,0,1080,1180,bg==='room'?'#39304b':'#d7af83');arch(827,278,188,1030,'#69473d');arch(827,300,164,1004,bg==='room'?'#171631':'#ffe3a2');box(821,301,13,708,wood);box(655,704,345,18,wood)}
+   if(ep!==7&&(ep!==8||(a.t>=44&&a.t<52))&&action!=='saved'){box(0,0,1080,1180,bg==='room'?'#39304b':'#d7af83');arch(827,278,188,1030,'#69473d');arch(827,300,164,1004,bg==='room'?'#171631':'#ffe3a2');box(821,301,13,708,wood);box(655,704,345,18,wood)}
    for(let y=1450;y<2000;y+=110)line(0,y,1080,y,'#20132a40',4)
  }
  if(bg==='night'||bg==='day'){
@@ -119,7 +125,7 @@ function background(a,t,p){
    curtain(q,t);if(['sunChair','sunrise','window'].includes(action))img('chair',814-240*(1-q),1190,.9);
  }
  if(ep===7&&action==='sold'){
-   curtain(ease((p-.25)*1.6),t);paper(540,780-490*ease(p),1,'عقد بيع','المشتري • برعي',.06);box(360,855-490*ease(p),355,70,red,12);text('إزالة مرخّصة',540,890-490*ease(p),39,'white',310,'Cairo',false)
+   curtain(ease((p-.25)*1.6),t);paper(540,780-490*ease(p),1,'عقد بيع','المشتري • برعي',.06);box(362,888-490*ease(p),355,70,'#5b3a8c',12);text('إزالة مرخّصة',540,923-490*ease(p),39,'white',310,'Cairo',false)
  }
  fade(.7+.18*sin(t*2),()=>img(t%6<.18?'wink':'eye',927,305,.48));
  if(bg!=='day'&&bg!=='dayroom')glow(928,602,784,'#ffc37030');
@@ -139,7 +145,7 @@ function story(a,t,p,u){
  a.cast.forEach((v,i)=>{
    const child=v.startsWith('n');
    const y=y1+(child?(close?100:247)*k:0);
-   actor(v,i?798:x1,y,child?k*1.16:k,t,v[0]===a.who&&p>.08&&p<.89,i);
+   actor(v,i?798:x1,y,child?k*1.16:k,t,v[0]===a.who?a.voice:null,i);
  });
  if(a.bg==='cafe'&&!week){img('table',540,899,.98);cup(180,1370,.93,t);cup(909,1370,.88,t+.6)}
  if(ep===6){
@@ -150,15 +156,19 @@ function story(a,t,p,u){
      group(518+j*106,y,1,j*.38,()=>{oval(0,0,42,66,'#b07654');for(let l=0;l<4;l++)line(-25+l*16,-32,-25+l*16,-77+Math.abs(l-1.5)*10,'#c08460',14)})
     }
    }
-   if(['keys','thread','twoKeys'].includes(A)){
+   if(['thread','twoKeys'].includes(A)){
     const near=!a.cast.length;
     if(near)box(0,0,1080,1920,'#160c2480');
     group(540,near?900:1200,near?2.2:.93,.17*sin(4*t),()=>{
      oval(0,-80,57,57,'#e7ac45');oval(0,-80,33,33,'#402338');
      box(-15,-40,30,180,gold,6);box(-5,114,69,27,gold,4);box(-3,66,51,29,gold,5);
      if(a.t>=35){
-      line(0,-131,105,-175,red,16);line(105,-175,150,-113,red,16);line(150,-113,0,-131,red,16);
-      line(0,-131,-79,-182,red,13)
+      for(const s of [-1,1]){
+       g.strokeStyle=red;g.lineWidth=13;g.lineJoin=g.lineCap='round';
+       g.beginPath();g.moveTo(0,-131);g.bezierCurveTo(s*40,-215,s*125,-205,s*108,-150);g.bezierCurveTo(s*98,-112,s*40,-112,0,-131);g.stroke();
+       g.beginPath();g.moveTo(0,-131);g.quadraticCurveTo(s*22,-95,s*62,-72);g.stroke()
+      }
+      oval(0,-131,15,15,red)
      }
     })
    }
@@ -167,17 +177,18 @@ function story(a,t,p,u){
  if(ep===7){
   if(A==='bill')paper(543,1230,.84,'إيصال إيجار','بند جديد • الشمس',.07*sin(t));
   if(A==='meter'){
-    box(266,1060,548,286,'#22293a',30);text('عدّاد الشمس',540,1121,61);text('٠٩٫٠'+['٠','١','٢','٣','٤'][Math.min(4,Math.floor(u))],540,1250,91,'#fcdfa2')
+    box(266,1060,548,286,'#22293a',30);text('عدّاد الشمس',540,1121,61);text('٠٩:٠'+['٠','١','٢','٣','٤'][Math.min(4,Math.floor(u))],540,1250,91,'#fcdfa2')
   }
-  if(A==='emptyChair') {img('chair',849,1225,.77);cat(799,1154,1,t)}
+  if(A==='emptyChair') {img('chair',849,1225,.77);cat(849,1238,1,t)}
   if(A==='deed')paper(540,1225,.95,'عقد بيع','العقار المقابل لعمارة البركة',-.12);
   if(A==='receipt'){paper(540,1225,.95,'إيصال إيجار','الشمس • خالص',-.06);oval(770,1314,39,39,red)}
-  if(A==='sunChair'){box(412,1370,250,36,wood,15);box(450,1400,23,222,wood);box(602,1400,23,222,wood);cup(540,1375,1.14,t);cat(918,1580,1,t)}
+  if(A==='sunChair'){box(412,1370,250,36,wood,15);box(450,1400,23,222,wood);box(602,1400,23,222,wood);cup(540,1375,1.14,t);cat(930,1440,1,t)}
  }
  if(week){
   const days=['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'];
   const ix=[3,12,20,28,36,44,52].filter(b=>b<=a.t).length-1;
-  if(ix>=0){box(361,74,358,112,ink,54);text(days[ix],540,135,60)}
+  // keep the day clear of the pharmacy and building signs
+  const day=()=>{const y=ix===2||ix===6?150:0;if(ix>=0){box(361,74+y,358,112,ink,54);text(days[ix],540,135+y,60)}};
   if(!catShot){
     box(0,1410,1080,524,'#433043');box(0,1404,1080,46,'#ad7148',16);
     if(ix===0)cup(190,1390,1,t);
@@ -202,13 +213,14 @@ function story(a,t,p,u){
       box(683,y+79,94,86,red,10);for(let i=0;i<6;i++)line(691+i*14,y+88,691+i*14,y+96,white,4)
     }
   }
+  day()
  }
  if(ep===9){
   const near=!a.cast.length,ring=A==='incoming'||A==='hidden';
   if(near){box(0,0,1080,1920,'#16122b7a');text(A==='nights'?'كل ليلة…':A==='noCall'?'أول ليلة ما اتصلش':'١٢ بالليل',540,470,84)}
   if(A==='dinner'||A==='split'){box(0,1340,1080,600,wood);cup(250,1320,1,t);cup(860,1320,1,t)}
   if(A!=='split'){
-   const title=({saved:'عم برعي',noCall:'١٢٫٠١',incoming:'رقم غريب',hidden:'مكالمة واردة',nights:['السبت','الأحد','الاتنين','التلات'][Math.floor(p*4)]})[A]||'ورشة عم سيّد';
+   const title=({saved:'عم برعي',noCall:'١٢:٠١',incoming:'رقم غريب',hidden:'مكالمة واردة',nights:['السبت','الأحد','الاتنين','التلات'][Math.floor(p*4)]})[A]||(A==='call'&&a.t>=50?'رقم غريب':'ورشة عم سيّد');
    phone(near?540:ep===9&&a.who==='y'?795:313,(near?998:1114)+sin(t*(ring?45:3))*(ring?9:4),near?1.53:.82,title,A==='noCall'?'مفيش مكالمات':A==='saved'?'من أول ليلة':'نص الليل',A==='saved')
   }
   if(a.t>=34&&a.t<46)cat(862,1410,1.35,t)
@@ -217,7 +229,7 @@ function story(a,t,p,u){
    if(A==='letters'||A==='slide'||A==='under'||A==='stairs'){
     if(A!=='stairs'&&A!=='under'){box(0,0,1080,1920,'#35243c');box(0,1280,1080,640,'#654234');arch(540,277,375,1280,'#8c4f32');for(let i=0;i<7;i++)line(238+i*100,557,238+i*100,1275,'#71392d',7);box(170,1261,740,26,'#291a2e');oval(798,931,42,42,gold)}
     if(A==='letters'||A==='slide')envelope(540,1295+190*ease(p*1.64),1.07,A==='slide');
-    if(A==='stairs'||A==='slide')cat(906,1457,1.1,t);
+    if(A==='stairs'||A==='slide')cat(906,A==='stairs'?1420:1457,1.1,t);
     if(A==='under')paper(540,1220-128*ease(p),1,'أنا كويس…','وإنت؟',-.08)
    }else if(A==='open'||A==='reply'||A==='write'||A==='letterOne'||A==='letterTwo'){
     const [l,z]=({open:['حتى إنت…','ليك حد بيسأل عليك.'],reply:['أنا كويس…','وإنت؟'],letterOne:['الشاي بيحلى','بإيدك'],letterTwo:['النهارده دورك','ترتاح شوية.'],write:['حتى إنت…','']})[A];
@@ -238,7 +250,7 @@ window.paint=t=>{
    fade(ease((u-.9)*2),()=>text(cfg.question,540,1090,43,white,774,'Cairo'));
    text('حكاية رقم '+String(ep).padStart(2,'0').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),540,1310,58,'#ffbc60')
   }else{
-    if(a.cast[0]==='cat')cat(540,1146,3.45,t);else actor(a.cast[0],540,696,1.28,t,false,0);
+    if(a.cast[0]==='cat')cat(540,1146,3.45,t);else actor(a.cast[0],540,696,1.28,t,null,0);
     box(80,1205,920,342,'#0e0b20ed',49);
     text('الحكاية الجاية…',540,1293,54,white,800,'Cairo');
     fade(ease((u-.35)*3),()=>text(cfg.next,540,1436,108,gold,825))
@@ -248,7 +260,7 @@ window.paint=t=>{
   if(A==='gate'){
     fade(ease(u*4),()=>{box(43,515,994,415,'#110c22e8',70);cfg.hook.split('|').forEach((s,j)=>text(s,540,653+139*j,105,j?white:gold,925))});
   }
-  if(a.line)cap(a,p);
+  if(a.line)cap(a,p,t);
  }
  fade(.55,()=>img('handle',140,70));
  const cut=cfg.shots.find((a,i)=>i&&Math.abs(t-a.t)<.295&&(a.bg!==cfg.shots[i-1].bg||cfg.shots[i-1].action==='gate'||a.action==='teaser'));
