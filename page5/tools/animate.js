@@ -48,7 +48,7 @@ function actor(person,x,y,k,t,speaking,i){
  const shape=blink?'blink':speaking&&sin(26*t+sin(5*t)*2)>.05?'talk':'rest';
  const a=images[who+'_'+mood+'_'+shape];
  let dy=sin(2.1*t+i)*5+(speaking?sin(8*t)*4:0);
- oval(x,y+(who==='n'?710:who==='w'?815:861)*k,158*k,19*k,'#160e2c5e');
+ oval(x,y+(who==='n'?527:who==='w'?815:861)*k,158*k,19*k,'#160e2c5e');
  group(x,y+dy,k,.012*sin(t*1.63+i)+(speaking?.012*sin(t*5):0),()=>{
    g.scale(1,1+.005*sin(t*2));g.drawImage(a,-400,-340);
    if(mood==='cry')for(let side of [-1,1])oval(side*58,30+((t+.21*side)%1.3)*60,6,12,'#ace3ffb8')
@@ -136,7 +136,11 @@ function story(a,t,p,u){
  const x1=duo?271:week?370:A==='emptyChair'?329:518;
  const y1=catShot?880:duo?815:week?730:720;
  const k=duo?.97:week?1.03:1.25;
- a.cast.forEach((v,i)=>actor(v,i?798:x1,y1+(v.startsWith('n')?144:0),v.startsWith('n')?k*.92:k,t,v[0]===a.who&&p>.08&&p<.89,i));
+ a.cast.forEach((v,i)=>{
+   const child=v.startsWith('n');
+   const y=y1+(child?(close?100:247)*k:0);
+   actor(v,i?798:x1,y,child?k*1.16:k,t,v[0]===a.who&&p>.08&&p<.89,i);
+ });
  if(a.bg==='cafe'&&!week){img('table',540,899,.98);cup(180,1370,.93,t);cup(909,1370,.88,t+.6)}
  if(ep===6){
    if(A==='prayer'){
@@ -168,7 +172,7 @@ function story(a,t,p,u){
   if(A==='emptyChair') {img('chair',849,1225,.77);cat(799,1154,1,t)}
   if(A==='deed')paper(540,1225,.95,'عقد بيع','العقار المقابل لعمارة البركة',-.12);
   if(A==='receipt'){paper(540,1225,.95,'إيصال إيجار','الشمس • خالص',-.06);oval(770,1314,39,39,red)}
-  if(A==='sunChair'){cup(540,1375,1.14,t);cat(918,1430,1,t)}
+  if(A==='sunChair'){box(412,1370,250,36,wood,15);box(450,1400,23,222,wood);box(602,1400,23,222,wood);cup(540,1375,1.14,t);cat(918,1580,1,t)}
  }
  if(week){
   const days=['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'];

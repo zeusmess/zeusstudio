@@ -7,17 +7,35 @@ geo={7:('planets-1','كل الكواكب تدخل بين الأرض والقمر
 names=dict(y='يوسف',d='عم دهشان',b='برعي',n='نوّارة',w='وَنَس')
 doc=['# دليل تركيب الفويس من الموبايل','','كل وقت محسوب من أول الفيديو بالثواني. سجّل الكلام لوحده وسيب المؤثرات على التراك الأصلي. ابدأ مع التوقيت المكتوب وخلّص قبل الجملة اللي بعدها. في الحارة، الكلمة المنوّرة بتديك الإيقاع التقريبي. في Geo التوقيت مع بداية المشهد.','','في «الرقم الغلط» يوسف هو اللي بيرد، حتى لو الكابشن بيقول «صوت في التليفون». في «أسبوع مع كهرمان» مفيش أي تسجيل.','','## حارة 8 بت','','يوسف بصوت Haytham، ونوّارة بصوت Sara بطبقة 1.15، وونَس بصوت Ghizlane. برعي وعم دهشان بصوت Mazen، طبقة برعي 0.93 وطبقة عم دهشان 0.86 مع بحّة وهدوء.','']
 posts=['# كابشن النشر المقترح','','## حارة 8 بت','']
+index=[
+    '# الحلقات على الموبايل','',
+    'اضغط على اسم الحلقة عشان تنزّل الفيديو. لو اتفتحت صفحة الملف، اختار **Download raw file**. لو المشروع خاص، افتح الرابط من المتصفح اللي داخل منه على GitHub.','',
+    'الفيديوهات بالطول بدقة 1080 × 1920. المؤثرات موجودة جوّه كل فيديو. سجّل الفويس على مسار تاني وسيب المسار الأصلي شغّال. حلقة «أسبوع مع كهرمان» من غير حوار.','',
+    '[نصوص الفويس والتوقيتات](voice-guide.md) · [كابشنات النشر](captions.md)','',
+]
+def section(title):
+    index.extend(['## '+title,'','| الحلقة | المدة | الصور |','| --- | --- | --- |'])
+def links(n,slug,title,sec):
+    minutes,seconds=divmod(int(sec),60)
+    index.append(f'| [{n:02d} · {title}]({slug}.mp4?raw=true) | {minutes}:{seconds:02d} | [الغلاف]({slug}.jpg) · [المشاهد]({slug}-check.jpg) |')
+section('حارة ٨ بت')
 def entry(clock,who,line,path):
     doc.extend([f'- **{clock:.1f} ث • {who}**  ',f'  {line}  ',f'  `{path}`',''])
 for n in range(6,11):
     name=f'ep{n:02d}'
     cfg=json.loads((root/'page5/episodes'/f'{name}.json').read_text())
     title=cfg['title']
+    links(n,f'hara-{n:02d}',title,cfg['duration']+5)
     doc.extend([f'### {n:02d} • {title}',''])
     if n==8:doc.extend(['صامتة بالكامل. سيب صوت الحارة وكهرمان من غير فويس.',''])
     for s in cfg['shots']:
         if s.get('line'):entry(s['t']+.27,names[s['who']],s['line'],f"page5/assets/vo/{name}/{s['fid']}.wav")
     posts.extend([f'### {n:02d} • {title}','',cfg['hook'].replace('|',' ')+'  ',cfg['question']+'  ','دوّر على كهرمان والتفصيلة الحمرا 👀  ','#حارة_8_بت #حكايات_مصرية #انيميشن',''])
+    posts.extend(['- يوتيوب شورتس · '+title+' | حارة ٨ بت | حكاية '+f'{n:02d} #Shorts',
+                  '- تيك توك · '+cfg['question']+' #حارة_8_بت',
+                  '- إنستجرام · شفت كهرمان في أنهي لقطة؟ #ريلز #حارة_8_بت',''])
+index.append('')
+section('Geo عربي')
 doc.extend(['## Geo عربي','','صوت الراوي المعتاد في كل المقاطع. الأسطر مطابقة لملفات التسجيل الأصلية، والأرقام المقروءة بالتقريب.',''])
 posts.extend(['## Geo عربي',''])
 extra={7:'جرّبناها والقمر في أبعد نقطة، وقسنا الفراغ من سطح لسطح.',9:'من برج خليفة لمحطة الفضاء، فين خط كارمان؟',10:'تخيّل كواكب بحجم الأرض مرصوصة على قطر الشمس.',11:'لو فردنا النيل من سطح الأرض لحد مركزها، هيفضل منه قد إيه؟',12:'جرّبنا نقيس الصحراء الكبرى بمساحة مصر.'}
@@ -26,6 +44,7 @@ for n,(slug,title) in geo.items():
     cfg=json.loads((root/f'geo-videos/episodes/{slug}.json').read_text())
     story=json.loads((root/f'geo-videos/voice/scripts/{slug}.json').read_text())['story']
     assert cfg['episode']==n
+    links(n,'geo-'+slug,title,cfg['duration']+3)
     doc.extend([f'### {n} • {title}',''])
     for i,(t,line) in enumerate(story):entry(t,'الراوي',line,f'geo-videos/voice/lines/{slug}/{i:02d}.mp3')
     posts.extend([f'### {n} • {title}','',story[0][1]+' 🌍  ',extra[n]+'  ',cfg['cta1']+'  ','#جغرافيا #هل_تعلم #معلومات #الأرض_3D',''])
@@ -35,3 +54,4 @@ for n,(slug,title) in geo.items():
     posts.append('')
 (dest/'voice-guide.md').write_text('\n'.join(doc))
 (dest/'captions.md').write_text('\n'.join(posts))
+(dest/'README.md').write_text('\n'.join(index)+'\n')
