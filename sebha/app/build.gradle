@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.zeusstudio.sebha'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.zeusstudio.sebha'
+        minSdk 26
+        targetSdk 36
+        versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
+        versionName '1.0'
+    }
+    // One fixed key, so that an update installs over the previous version. It is
+    // for test builds: set KEYSTORE_FILE and the passwords to sign with your own.
+    signingConfigs {
+        sebha {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'sebha-test.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'sebhatest'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'sebha'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'sebhatest'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.sebha }
+        release { signingConfig signingConfigs.sebha }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { testImplementation 'junit:junit:4.13.2' }
