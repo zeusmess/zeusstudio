@@ -63,18 +63,18 @@ final class DragLayout extends FrameLayout {
         speed.addMovement(onScreen);
         onScreen.recycle();
 
-        if (action == MotionEvent.ACTION_MOVE) {
-            float dx = e.getRawX() - downX, dy = e.getRawY() - downY;
-            if (!dragging && Math.hypot(dx, dy) > slop) {
-                // From here on, so that the bubble does not jump by the slop.
+        if (action != MotionEvent.ACTION_CANCEL) {
+            float dx = e.getRawX() - downX, dy = e.getRawY() - downY, way = (float) Math.hypot(dx, dy);
+            if (!dragging && way > slop) {
+                // Take off the slop alone, so that the bubble does not jump, and a quick flick loses nothing.
                 dragging = true;
-                downX = e.getRawX();
-                downY = e.getRawY();
+                downX += dx * slop / way;
+                downY += dy * slop / way;
                 listener.dragStarted();
-            } else if (dragging) {
-                listener.draggedBy(dx, dy);
             }
-        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            if (dragging) listener.draggedBy(e.getRawX() - downX, e.getRawY() - downY);
+        }
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             speed.computeCurrentVelocity(1000);
             if (dragging) listener.dropped(speed.getXVelocity(), speed.getYVelocity());
             speed.recycle();
