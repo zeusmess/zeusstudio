@@ -19,14 +19,14 @@ E={
  N('طلع بيدعيلنا إحنا… مش لنفسه.','cafe','tea',['y:cry','d:smile'],'cup',cat=1),
  V('12','cafe','twoKeys',['y:smile','d:smile'],'keys',cat=1)]),
 7:dict(hook='جارنا طلب إيجار…|على الشمس!',moral='فيه ناس بتعمل الخير|وتداريه بالهزار.',question='تعرف حد زي برعي؟ منشنه',next='أسبوع مع كهرمان',shots=[
- N('جدّة نوّارة تعبانة، والدكتور قال لازم تقعد في الشمس.','dayroom','emptyChair',['n:sad'],'cloth',tags=['نوّارة']),
- N('بس العمارة المهجورة اللي قدّامهم حاجبة الشمس عنها.','dayroom','window',[],'wind',focus=[540,1040,330,'العمارة المهجورة']),
+ N('جدّتي تعبانة، والدكتور قال لازم تقعد في الشمس.','dayroom','emptyChair',['n:sad'],'cloth',tags=['نوّارة']),
+ N('بس العمارة المهجورة اللي قدّامنا حاجبة الشمس.','dayroom','window',[],'wind',focus=[540,1040,330,'العمارة المهجورة']),
  V('01','dayroom','bill',['b:smile','n:shock'],'paper',tags=['برعي • صاحب البيت','نوّارة']),
  V('02','dayroom','bill',['n:angry']),
  V('03','dayroom','meter',['b:smile'],'coins'),
  V('04','dayroom','window',['n:sad','b:neutral'],'wind'),
- N('برعي سكت… وراح اشترى العمارة المهجورة.','night','deed',['b:sad'],'paper'),
- N('وهدّها… عشان الشمس تدخل!','dayroom','sold',[],'hit'),
+ N('عم برعي سكت… وراح اشترى العمارة المهجورة.','night','deed',['b:sad'],'paper'),
+ N('وهدّها… عشان الشمس تدخل لجدّتي!','dayroom','sold',[],'hit'),
  V('08','dayroom','sunrise',['n:shock','b:smile'],'birds'),
  V('09','dayroom','sunIn',['n:neutral'],'birds',sun=1),
  V('10','dayroom','sunIn',['b:smile'],'coins',sun=1),
@@ -61,17 +61,17 @@ E={
  V('11','room','split',['y:neutral','b:cry'],'phone',call='y'),
  V('12','room','split',['y:smile','b:smile'],'cup',call='y',tea=1)]),
 10:dict(hook='جوابات من غير اسم…|مين اللي بيكتبها؟',moral='اللي بيسأل على الكل|محتاج حد يسأل عليه.',question='هتسيب جواب لمين؟',next='سلسلة جديدة… غامضة',shots=[
- N('الدكتورة وَنَس بتكتب لجيرانها جوابات حلوة، من غير ما تقول إنها هي.','pharmacy','write',['w:neutral'],'pen',tags=['وَنَس • دكتورة الصيدلية']),
+ N('الدكتورة وَنَس بتكتب لجيرانا جوابات حلوة، من غير اسمها.','pharmacy','write',['w:neutral'],'pen',tags=['وَنَس • دكتورة الصيدلية']),
  N('وبالليل تسيب جواب تحت كل باب.','night','letters',[],'paper'),
  N('عم شحاتة فرح بجوابه أوي.','shop','letterTwo',['s:smile'],'iron',tags=['عم شحاتة']),
  V('01','day','tax',['b:angry','n:neutral'],'coins',tags=['برعي • صاحب العمارة','نوّارة']),
  V('03','day','tax',['b:angry'],'paper'),
- N('هو مش متضايق من الجوابات… هو زعلان عشان مالوش جواب.','night','stairs',['b:sad'],'step'),
+ N('هو مش متضايق من الجوابات… هو زعلان إن مالوش جواب.','night','stairs',['b:sad'],'step'),
  V('08','night','stairs',['b:sad'],'wind'),
- N('نوّارة سمعته، وجريت قالت لوَنَس.','pharmacy','secret',['n:neutral','w:neutral'],'blip',tags=['نوّارة','وَنَس']),
- N('وبالليل جاله جواب بختم أحمر. أول جواب ليه هو!','room','slide',[],'paper',focus=[540,1296,120,'الختم الأحمر',1010]),
+ N('أنا سمعته، وجريت قلت لوَنَس.','pharmacy','secret',['n:neutral','w:neutral'],'blip',tags=['نوّارة','وَنَس']),
+ N('وبالليل جاله جواب بختم أحمر. أول جواب ليه!','room','slide',[],'paper',focus=[540,1296,120,'الختم الأحمر',1010]),
  V('09','room','open',['b:cry'],'paper'),
- N('فكتبلها يسأل عليها هي كمان: أنا كويس… وإنت؟','room','reply',['b:smile'],'pen')])}
+ N('فكتبلها يسأل عليها: أنا كويس… وإنت؟','room','reply',['b:smile'],'pen')])}
 allN=[]
 for n,e in E.items():
     old={s['fid']:s for s in json.load(open(f'epv2/ep{n:02d}.json'))['shots'] if s.get('fid')}
@@ -81,7 +81,7 @@ for n,e in E.items():
         if s.get('fid'):
             o=old[s['fid']]; s['who']=o['who']; s['line']=o['line']; d=o['voice'][1]-o['voice'][0]; m=o['voice'][2]
         else:
-            k+=1; s['nid']=f'{n:02d}n{k:02d}'; allN.append((s['nid'],s['line'])); d=NV.get(s['nid'],[max(1.5,len(s['line'])/14.5)])[0]; m=''
+            k+=1; s['who']='q' if n in (7,10) else 'm'; s['nid']=f'{n:02d}n{k:02d}'; allN.append((s['nid'],s['line'])); d=NV.get(s['nid'],[max(1.5,len(s['line'])/14.5)])[0]; m=''
         lead=.3; s['voice']=[round(t+lead,3),round(t+lead+d,3),m]; hold=.75 if s.get('focus') or s['action'] in('sold','split') and not s.get('fid') else .4
         t+=lead+d+hold; S.append(s)
     t=round(t+.3,2); S.append(dict(t=t,bg='end',cast=[],action='end',sfx='ding'))

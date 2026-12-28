@@ -2,7 +2,7 @@ s=open('animate.v2.js').read()
 def R(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a); s=s.replace(a,b)
-R("b:['برعي','#d6b4ff']}","b:['برعي','#d6b4ff'],m:['يوسف بيحكي','#8fe3ff']}")
+R("b:['برعي','#d6b4ff']}","b:['برعي','#d6b4ff'],m:['يوسف بيحكي','#8fe3ff'],q:['نوّارة بتحكي','#ffbe5a']}")
 R("shot.action==='hidden'?['صوت في التليفون',white]:chars[shot.who]","chars[shot.who]")
 R("if(a.t>=35){\n","{\n"); R("if(a.t>=38)cat(758,1378,.94,t)","if(a.cat)cat(758,1378,.94,t)")
 R("a.t>44?1:0;","a.sun?1:0;"); R("['sunChair','sunrise','window'].includes(action)","['sunChair','sunrise','window','sunIn','receipt'].includes(action)")

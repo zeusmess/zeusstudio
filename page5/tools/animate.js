@@ -1,6 +1,6 @@
 // Canvas compositor. Coordinates refer to the original 1080 x 1920 stage.
 const cv=document.querySelector('#c'),g=cv.getContext('2d',{alpha:false,willReadFrequently:true});
-const cfg=__CFG,ep=cfg.episode,chars={y:['يوسف','#ffd666'],d:['عم دهشان','#f3c49b'],n:['نوّارة','#ffbe5a'],w:['وَنَس','#78f0c8'],b:['برعي','#d6b4ff'],m:['يوسف بيحكي','#8fe3ff']};
+const cfg=__CFG,ep=cfg.episode,chars={y:['يوسف','#ffd666'],d:['عم دهشان','#f3c49b'],n:['نوّارة','#ffbe5a'],w:['وَنَس','#78f0c8'],b:['برعي','#d6b4ff'],m:['يوسف بيحكي','#8fe3ff'],q:['نوّارة بتحكي','#ffbe5a']};
 const gold='#ffd666',white='#fff0be',red='#eb283c',ink='#171027',wood='#915537';
 const {sin,cos,PI}=Math,cl=x=>Math.max(0,Math.min(1,x)),ease=x=>cl(x)**2*(3-2*cl(x));
 function group(x,y,k,angle,draw){g.save();g.translate(x,y);g.scale(k,k);g.rotate(angle);draw();g.restore()}
