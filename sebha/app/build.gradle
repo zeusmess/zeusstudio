@@ -7,8 +7,8 @@ android {
         applicationId 'com.zeusstudio.sebha'
         minSdk 26
         targetSdk 36
-        versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
-        versionName '1.0'
+        versionCode((System.getenv('VERSION_CODE') ?: '2').toInteger())
+        versionName '1.1'
     }
     // One fixed key, so that an update installs over the previous version. It is
     // for test builds: set KEYSTORE_FILE and the passwords to sign with your own.

@@ -54,8 +54,6 @@ final class Store {
 
     boolean vibrate() { return prefs.getBoolean("vibrate", true); }
     boolean arabicDigits() { return prefs.getBoolean("arabicDigits", false); }
-    /** How dark the glass is, 0 to 100. */
-    int tint() { return prefs.getInt("tint", 30); }
     boolean enabled() { return prefs.getBoolean("enabled", false); }
     void enable(boolean on) { prefs.edit().putBoolean("enabled", on).apply(); }
 

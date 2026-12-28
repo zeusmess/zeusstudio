@@ -12,11 +12,10 @@ final class Glass {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
-    /** See-through deep green, lighter at the top corner, with a bright rim. tint: 0 clear to 100 dark. */
-    static GradientDrawable pane(Context context, float radiusDp, int tint) {
-        int alpha = 85 + tint * 160 / 100;
+    /** The pane behind the counter in the app. */
+    static GradientDrawable pane(Context context, float radiusDp) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{alpha << 24 | 0x1D5F5B, alpha << 24 | 0x0B3533, alpha << 24 | 0x07211F});
+                new int[]{0x751D5F5B, 0x750B3533, 0x7507211F});
         d.setCornerRadius(dp(context, radiusDp));
         d.setStroke(Math.max(1, dp(context, 1)), 0x73FFFFFF);
         return d;

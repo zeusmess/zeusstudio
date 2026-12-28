@@ -7,23 +7,18 @@
     <string name="start">شغّل السبحة العايمة</string>
     <string name="allow">اسمح بالظهور فوق التطبيقات</string>
     <string name="allow_hint">فعّل «سبحة» في الصفحة اللي هتفتح وارجع هنا. لو الاختيار مقفول: معلومات التطبيق ← النقط التلاتة ← السماح بالإعدادات المقيّدة.</string>
-    <string name="running_hint">دوس على الدايرة تفتح السبحة، واسحبها لأي مكان على الشاشة.</string>
+    <string name="running_hint">كل دوسة على الدايرة = تسبيحة. دوسة طويلة = تصفير. اسحبها لأي مكان.</string>
     <string name="idle_hint">هتظهر دايرة شفافة على جنب الشاشة فوق أي تطبيق.</string>
     <string name="today">النهارده</string>
     <string name="total">الإجمالي</string>
     <string name="round_size">عدد الدورة</string>
     <string name="unlimited">مفتوح</string>
-    <string name="tint">درجة الزجاج</string>
-    <string name="clear">شفاف</string>
-    <string name="solid">غامق</string>
     <string name="vibrate">اهتزاز مع كل تسبيحة</string>
     <string name="arabic_digits">أرقام ٠١٢٣</string>
     <string name="undo">تراجع</string>
     <string name="reset">تصفير</string>
-    <string name="minimize">تصغير</string>
     <string name="next">الذكر التالي</string>
     <string name="previous">الذكر السابق</string>
-    <string name="open_sebha">افتح السبحة</string>
     <string name="count_one">سبّح</string>
     <string name="round">الدورة</string>
     <string-array name="dhikr">

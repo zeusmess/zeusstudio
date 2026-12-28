@@ -1,7 +1,7 @@
 # سبحة
 
-An Android app (8.0 and later): a see-through glass prayer-bead counter that floats over the other apps.
-A small bubble at the edge of the screen opens into the counter; both can be dragged anywhere.
+An Android app (8.0 and later): a small clear-glass prayer-bead counter that floats over the other apps.
+A tap on the bubble counts, a long press starts again, and it can be dragged to either edge of the screen.
 
 ```bash
 cd sebha

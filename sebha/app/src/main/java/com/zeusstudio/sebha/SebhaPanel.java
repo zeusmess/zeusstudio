@@ -5,15 +5,13 @@ import android.graphics.Typeface;
 import android.graphics.drawable.RippleDrawable;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The open sebha: the dhikr, the counter to tap, and undo, minimize and reset. */
+/** The sebha in the app: the dhikr, the counter to tap, undo and reset. */
 final class SebhaPanel extends LinearLayout {
     static final int WIDTH = 224, HEIGHT = 312, RADIUS = 32;
 
@@ -22,8 +20,7 @@ final class SebhaPanel extends LinearLayout {
     private final TextView name;
     private final ImageButton undo, reset;
 
-    /** minimize: null leaves its button out. */
-    SebhaPanel(Context context, Store store, Runnable minimize) {
+    SebhaPanel(Context context, Store store) {
         super(context);
         this.store = store;
         setOrientation(VERTICAL);
@@ -45,8 +42,8 @@ final class SebhaPanel extends LinearLayout {
         top.addView(button(R.drawable.ic_left, R.string.next, () -> store.step(1)));
         addView(top);
 
-        counter = new CounterView(context, store, false);
-        counter.setOnClickListener(v -> { store.add(); buzz(); });
+        counter = new CounterView(context, store);
+        counter.setOnClickListener(v -> { store.add(); Buzz.tap(context, store); });
         addView(counter, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
 
         LinearLayout bottom = row();
@@ -54,10 +51,6 @@ final class SebhaPanel extends LinearLayout {
         reset = button(R.drawable.ic_reset, R.string.reset, store::reset);
         bottom.addView(undo);
         bottom.addView(new View(context), new LayoutParams(0, 1, 1));
-        if (minimize != null) {
-            bottom.addView(button(R.drawable.ic_minimize, R.string.minimize, minimize));
-            bottom.addView(new View(context), new LayoutParams(0, 1, 1));
-        }
         bottom.addView(reset);
         addView(bottom);
         refresh();
@@ -68,16 +61,6 @@ final class SebhaPanel extends LinearLayout {
         counter.refresh();
         able(undo, store.canUndo());
         able(reset, store.count() > 0);
-    }
-
-    private void buzz() {
-        if (!store.vibrate()) return;
-        Vibrator v = getContext().getSystemService(Vibrator.class);
-        if (v == null || !v.hasVibrator()) return;
-        v.cancel();
-        v.vibrate(Rounds.completes(store.count(), store.target())
-                ? VibrationEffect.createWaveform(new long[]{0, 90, 80, 160}, -1)
-                : VibrationEffect.createOneShot(18, VibrationEffect.DEFAULT_AMPLITUDE));
     }
 
     private static void able(View view, boolean on) {

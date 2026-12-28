@@ -20,7 +20,6 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -47,8 +46,8 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         int side = dp(20);
         page.setPadding(side, dp(20), side, dp(24));
 
-        panel = new SebhaPanel(this, store, null);
-        panel.setBackground(Glass.pane(this, SebhaPanel.RADIUS, 20));
+        panel = new SebhaPanel(this, store);
+        panel.setBackground(Glass.pane(this, SebhaPanel.RADIUS));
         page.addView(panel, new LinearLayout.LayoutParams(dp(SebhaPanel.WIDTH), dp(SebhaPanel.HEIGHT)));
 
         stats = text(15, GRAY, false);
@@ -79,28 +78,6 @@ public final class MainActivity extends Activity implements SharedPreferences.On
             targets[i] = t;
         }
         page.addView(choices, wide(8));
-
-        page.addView(heading(R.string.tint), wide(24));
-        SeekBar tint = new SeekBar(this);
-        tint.setMax(100);
-        tint.setProgress(store.tint());
-        tint.setContentDescription(getString(R.string.tint));
-        tint.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
-                if (user) store.prefs.edit().putInt("tint", value).apply();
-            }
-            @Override public void onStartTrackingTouch(SeekBar bar) {}
-            @Override public void onStopTrackingTouch(SeekBar bar) {}
-        });
-        LinearLayout slider = new LinearLayout(this);
-        slider.setGravity(Gravity.CENTER_VERTICAL);
-        TextView clear = text(13, GRAY, false), solid = text(13, GRAY, false);
-        clear.setText(R.string.clear);
-        solid.setText(R.string.solid);
-        slider.addView(clear);
-        slider.addView(tint, new LinearLayout.LayoutParams(0, dp(44), 1));
-        slider.addView(solid);
-        page.addView(slider, wide(0));
 
         page.addView(option(R.string.vibrate, "vibrate", store.vibrate()), wide(12));
         page.addView(option(R.string.arabic_digits, "arabicDigits", store.arabicDigits()), wide(0));
