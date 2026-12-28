@@ -16,6 +16,7 @@ final class CounterView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path moon = new Path();
     private final Path star = new Path();
+    private final Path bite = new Path();
     private Shader gold;
 
     CounterView(Context context, Store store, boolean small) {
@@ -34,14 +35,14 @@ final class CounterView extends View {
         float r = Math.min(w, h) / 2f * (small ? 0.72f : 0.76f), cx = w / 2f, cy = h / 2f;
         moon.reset();
         moon.addCircle(cx, cy, r, Path.Direction.CW);
-        Path bite = new Path();
+        bite.reset();
         bite.addCircle(cx + r * 0.17f, cy - r * 0.13f, r * 0.84f, Path.Direction.CW);
         moon.op(bite, Path.Op.DIFFERENCE);
         gold = new LinearGradient(cx - r, cy + r, cx + r, cy - r, 0xFFE3B95A, 0xFFFFF0C4, Shader.TileMode.CLAMP);
         // An eight-pointed star (two squares) in the mouth of the crescent.
         star.reset();
-        double mouth = Math.toRadians(-37);
-        float sx = cx + (float) Math.cos(mouth) * r * 0.86f, sy = cy + (float) Math.sin(mouth) * r * 0.86f, s = r * 0.115f;
+        double mouth = Math.toRadians(-43);
+        float sx = cx + (float) Math.cos(mouth) * r * 0.9f, sy = cy + (float) Math.sin(mouth) * r * 0.9f, s = r * 0.115f;
         for (int i = 0; i < 16; i++) {
             double a = Math.PI * i / 8;
             float d = i % 2 == 0 ? s : s * 0.765f;
@@ -66,6 +67,9 @@ final class CounterView extends View {
                     last ? bead * 1.35f : on ? bead : bead * 0.8f, paint);
         }
 
+        // A darker lens in the crescent, so that the number reads over a white page too.
+        paint.setColor(0x6607211F);
+        canvas.drawPath(bite, paint);
         paint.setColor(0xFFFFFFFF);
         paint.setShader(gold);
         canvas.drawPath(moon, paint);
@@ -73,7 +77,7 @@ final class CounterView extends View {
         paint.setShader(null);
 
         String text = store.digits(Rounds.shown(count, store.target()));
-        float size = half * (text.length() < 3 ? 0.68f : text.length() == 3 ? 0.54f : 0.4f);
+        float size = half * (text.length() < 3 ? 0.6f : text.length() == 3 ? 0.5f : 0.4f);
         float tx = cx + half * 0.1f, ty = cy - half * (small ? 0.08f : 0.05f);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         paint.setFontFeatureSettings("tnum");

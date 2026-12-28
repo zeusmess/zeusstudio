@@ -14,7 +14,7 @@ final class Glass {
 
     /** See-through deep green, lighter at the top corner, with a bright rim. tint: 0 clear to 100 dark. */
     static GradientDrawable pane(Context context, float radiusDp, int tint) {
-        int alpha = 50 + tint * 185 / 100;
+        int alpha = 85 + tint * 160 / 100;
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{alpha << 24 | 0x1D5F5B, alpha << 24 | 0x0B3533, alpha << 24 | 0x07211F});
         d.setCornerRadius(dp(context, radiusDp));
