@@ -1,0 +1,55 @@
+{
+  "enabledPlugins": {
+    "lemo-opuscar@lemolab": true,
+    "animation-skills@claude-animation-skills": true,
+    "motion-skills@motion-skills": true,
+    "brag@brag": true,
+    "openfilm@openfilm": true,
+    "bang-motion@bang-motion": true,
+    "shader-skills@shader-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "lemolab": {
+      "source": {
+        "source": "github",
+        "repo": "lemomo-ai/lemo-opuscar"
+      }
+    },
+    "claude-animation-skills": {
+      "source": {
+        "source": "github",
+        "repo": "ZuanCrisp/claude-animation-skills"
+      }
+    },
+    "motion-skills": {
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/motion-skills"
+      }
+    },
+    "brag": {
+      "source": {
+        "source": "github",
+        "repo": "latent-spaces/brag"
+      }
+    },
+    "openfilm": {
+      "source": {
+        "source": "github",
+        "repo": "openfilm/openfilm"
+      }
+    },
+    "bang-motion": {
+      "source": {
+        "source": "github",
+        "repo": "bangtutorial/bang-motion"
+      }
+    },
+    "shader-skills": {
+      "source": {
+        "source": "github",
+        "repo": "gokayfem/shader-skills"
+      }
+    }
+  }
+}

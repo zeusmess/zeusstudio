@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc"],
-  "ignorePatterns": ["dist", "node_modules", "test-results", "playwright-report"],
+  "ignorePatterns": ["dist", "node_modules", "test-results", "playwright-report", ".claude/skills/html-video", ".claude/skills/motionmaxxing"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
